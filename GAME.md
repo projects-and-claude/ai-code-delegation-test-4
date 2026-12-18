@@ -1,21 +1,21 @@
-# Wildlands Sweep — mobile open-world FPS
+# Wildlands Sweep — mobile FPS
 
-A first-person shooter for phone browsers, set in an open 380 × 380 m world. The whole game is in `index.html`, and three.js loads from cdnjs.
+A first-person shooter for phone browsers. Half of it is a concrete bunker and half is the open countryside around it, about 176 × 176 m in total. The whole game is in `index.html`, and three.js loads from cdnjs.
 
 ## Controls (hold the phone sideways)
 | Control | What it does |
 |---|---|
-| **Left stick** (touch anywhere on the left half) | Walk. Push it all the way forward to sprint: the field of view widens and the gun lowers. |
-| **Right stick** (touch anywhere on the right half) | Aims by how far you push it, and **fires the whole time your thumb is down**. Aiming slows a little while the crosshair is on an enemy. |
-| **SWAP** | Switch between the rifle and the shotgun |
-| **JUMP** | Jump (you can climb onto ruins) |
+| **Left stick** (appears where you touch on the left half) | Walk. Push it all the way forward to sprint. |
+| **Red stick** (always in the bottom-right corner) | **Moves you** in the direction you push it, and **fires the whole time your thumb is on it**. It doesn't turn the camera. |
+| **Drag anywhere else** | Turns the camera. Turning slows a little while the crosshair is on an enemy. |
+| **SWAP / JUMP** | Next to the red stick |
 | Computer | WASD to move, mouse to aim, hold click to fire, Space to jump, Shift to sprint, Q to swap, R to reload |
 
-## The world
-- Rolling hills, lakes you can wade through (slowly), sandy shores, rocky slopes and snowy mountains at the edges.
-- More than 400 trees grouped into forests, about 180 rocks, and 14 clusters of stone ruins you can take cover behind or stand on.
-- Sun with live shadows, drifting clouds, distance fog.
-- A radar in the top-left shows enemies (purple: drones, orange: walkers) and health pickups (green).
+## The map
+- **Bunker** (64 × 64 m, centre of the map): the corridors and rooms from the first FPS version, now with a roof, warm ceiling lamps and a door in the middle of each side. You start inside.
+- **Outside:** a ring of hills, lakes, forest, rocks and 7 groups of stone ruins, with mountains around the edge. It's much smaller than before, so fights stay at a range where you can aim.
+- Enemies spawn both inside and outside, and use the doors to follow you between the two. Walls block their shots and yours.
+- A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight
 - **Rifle:** 24 rounds, about 5 shots a second. Each shot kicks the camera up, and only about half of that recovers on its own, so long bursts climb. Bullets also spread more as you keep firing.
