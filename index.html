@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Wildlands Sweep</title>
-<meta name="claude:search" content="A first-person shooter built for phones, set in a concrete bunker surrounded by open countryside. Fight through corridors or out across hills, lakes, forests and stone ruins while fighting waves of hovering drones and charging walkers with a heavy rifle and a pump shotgun. Touch controls: left stick moves, a fixed right stick moves and fires while held, and dragging anywhere else aims. 3D FPS with recoil, screen shake and a radar.">
+<meta name="claude:search" content="A first-person shooter built for phones, set in a concrete bunker surrounded by open countryside. Fight through corridors or out across hills, lakes, forests and stone ruins while fighting waves of hovering drones and charging walkers with a heavy rifle and a pump shotgun. Touch controls: a fixed left stick moves, a fixed right stick moves and fires while held, and dragging anywhere else aims. 3D FPS with recoil, screen shake and a radar.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#9cc4e4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,-apple-system,sans-serif;color:#fff}
@@ -26,7 +26,8 @@ canvas{display:block}
 #rstick{border-color:#ff6b4dcc;background:#ff4d3d22}#rstick b{background:#ff6b4dcc}
 .btn{position:absolute;width:64px;height:64px;border-radius:50%;background:#0007;border:2px solid #fff8;pointer-events:auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
 #rstick{left:auto;top:auto;right:34px;bottom:34px}#swap{right:186px;bottom:112px}#jump{right:186px;bottom:30px}
-#hint{position:absolute;bottom:56px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;font-size:13px;opacity:.75;text-shadow:0 1px 2px #000}
+#lstick{left:34px;bottom:34px}
+#hint{position:absolute;top:50%;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;font-size:13px;opacity:.75;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b1a26cc;text-align:center;padding:24px}
 #overlay h1{margin:0;font-size:44px;color:#ffcf4d}
 #overlay p{margin:0;max-width:380px;line-height:1.45;opacity:.9}
@@ -47,11 +48,11 @@ canvas{display:block}
   <div id="rstick" class="stick"><b></b></div>
   <div id="swap" class="btn">SWAP</div>
   <div id="jump" class="btn">JUMP</div>
-  <div id="hint"><span>Left: move · Drag anywhere: look</span><span></span></div>
+  <div id="hint"><span></span><span></span></div>
 </div>
 <div id="overlay">
   <h1>WILDLANDS SWEEP</h1>
-  <p id="msg">Clear the bunker and the hills around it. Left thumb moves (push all the way to sprint). The red stick on the right also moves you, and fires the whole time it's held. Drag anywhere else to look. SWAP switches rifle and shotgun. Turn your phone sideways.</p>
+  <p id="msg">Clear the bunker and the hills around it. The left stick moves you (push it all the way forward to sprint). The red stick on the right also moves you, and fires the whole time it's held. Drag anywhere else to look. SWAP switches rifle and shotgun. Turn your phone sideways.</p>
   <button id="play">PLAY</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -261,7 +262,7 @@ let kz=0,kzv=0,kr=0,krv=0,swayX=0,swayY=0,lastYaw=0,lastPitch=0,time=0;
 function clearAll(){for(const e of enemies)scene.remove(e.g);for(const o of[...shots,...pickups,...parts,...casings])scene.remove(o);enemies=[];shots=[];pickups=[];parts=[];casings=[]}
 function start(){A();clearAll();P.set(START[0],H(...START)+1.7,START[1]);vel.set(0,0,0);vy=0;
   yaw=0;pitch=-.05;hp=100;score=0;wave=0;for(const k in W)W[k].ammo=W[k].mag;cur='rifle';reloading=0;
-  state='play';$('overlay').classList.add('hidden');$('rstick').style.display='block';nextWave()}
+  state='play';$('overlay').classList.add('hidden');$('rstick').style.display=$('lstick').style.display='block';nextWave()}
 function nextWave(){wave++;const n=2+wave*2;for(let i=0;i<n;i++)spawn(wave>=2&&i%3===2?'walker':'drone');
   if(wave>1)for(let i=0;i<2;i++)addPickup(...spawnPos(8));
   banner('WAVE '+wave);sfx.wave()}
@@ -270,7 +271,7 @@ $('play').onclick=start;
 
 // ---------- input ----------
 const L={id:null,ox:0,oy:0,x:0,y:0},R={id:null,ox:0,oy:0,x:0,y:0},LOOK={id:null,x:0,y:0};let aimSlow=1;
-function rCenter(){const b=$('rstick').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]}
+function rCenter(id='rstick'){const b=$(id).getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]}
 function stickMove(s,el,t){let dx=t.clientX-s.ox,dy=t.clientY-s.oy;const l=Math.hypot(dx,dy),M=55;if(l>M){dx*=M/l;dy*=M/l}s.x=dx/M;s.y=dy/M;el.firstChild.style.transform=`translate(${dx}px,${dy}px)`}
 function setStick(el,s,t){el.style.display='block';el.style.left=t.clientX-65+'px';el.style.top=t.clientY-65+'px';s.id=t.identifier;s.ox=t.clientX;s.oy=t.clientY;s.x=s.y=0;el.firstChild.style.transform=''}
 function swap(){if(swapT>0||state!=='play')return;cur=cur==='rifle'?'shotgun':'rifle';swapT=.5;reloading=0;sfx.click()}
@@ -279,13 +280,13 @@ addEventListener('touchstart',e=>{if(state!=='play')return;e.preventDefault();fo
   if(t.target.id==='swap'){swap();continue}if(t.target.id==='jump'){jump();continue}
   const [cx,cy]=rCenter();
   if(R.id===null&&Math.hypot(t.clientX-cx,t.clientY-cy)<90){R.id=t.identifier;R.ox=cx;R.oy=cy;stickMove(R,$('rstick'),t)}
-  else if(t.clientX<innerWidth/2&&L.id===null)setStick($('lstick'),L,t);
+  else if(L.id===null&&(([lx,ly])=>Math.hypot(t.clientX-lx,t.clientY-ly)<90)(rCenter('lstick'))){const [lx,ly]=rCenter('lstick');L.id=t.identifier;L.ox=lx;L.oy=ly;stickMove(L,$('lstick'),t)}
   else if(LOOK.id===null){LOOK.id=t.identifier;LOOK.x=t.clientX;LOOK.y=t.clientY}}},{passive:false});
 addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
   if(t.identifier===L.id)stickMove(L,$('lstick'),t);else if(t.identifier===R.id)stickMove(R,$('rstick'),t);
   else if(t.identifier===LOOK.id&&state==='play'){yaw-=(t.clientX-LOOK.x)*.0055*aimSlow;pitch=clamp(pitch-(t.clientY-LOOK.y)*.0055*aimSlow,-1.4,1.4);LOOK.x=t.clientX;LOOK.y=t.clientY}}},{passive:false});
 function tend(e){for(const t of e.changedTouches){
-  if(t.identifier===L.id){L.id=null;L.x=L.y=0;$('lstick').style.display='none'}
+  if(t.identifier===L.id){L.id=null;L.x=L.y=0;$('lstick').firstChild.style.transform=''}
   if(t.identifier===R.id){R.id=null;R.x=R.y=0;$('rstick').firstChild.style.transform=''}
   if(t.identifier===LOOK.id)LOOK.id=null}}
 addEventListener('touchend',tend);addEventListener('touchcancel',tend);
@@ -334,7 +335,7 @@ function damage(e,n,push,pt){e.hp-=n;e.kb.add(push.setY(0));e.mat.emissiveIntens
     if(Math.random()<.2)addPickup(c.x,c.z);
     if(!enemies.length)setTimeout(()=>{if(state==='play')nextWave()},2200)}}
 function hurt(n){if(state!=='play')return;hp-=n;lastHurt=time;trauma=Math.min(1,trauma+.45);$('vig').style.opacity=1;setTimeout(()=>$('vig').style.opacity=hp<30?.5:0,160);sfx.hurt();navigator.vibrate&&navigator.vibrate(80);
-  if(hp<=0){hp=0;state='over';$('rstick').style.display='none';document.exitPointerLock&&document.exitPointerLock();
+  if(hp<=0){hp=0;state='over';$('rstick').style.display=$('lstick').style.display='none';document.exitPointerLock&&document.exitPointerLock();
     setTimeout(()=>{$('overlay').classList.remove('hidden');$('overlay').querySelector('h1').textContent='YOU FELL';$('msg').textContent=`Score ${score} · Reached wave ${wave}`;$('play').textContent='AGAIN'},900)}}
 
 // ---------- radar ----------

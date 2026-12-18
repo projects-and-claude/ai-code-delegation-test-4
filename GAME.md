@@ -5,7 +5,7 @@ A first-person shooter for phone browsers. Half of it is a concrete bunker and h
 ## Controls (hold the phone sideways)
 | Control | What it does |
 |---|---|
-| **Left stick** (appears where you touch on the left half) | Walk. Push it all the way forward to sprint. |
+| **Left stick** (always in the bottom-left corner) | Walk. Push it all the way forward to sprint. |
 | **Red stick** (always in the bottom-right corner) | **Moves you** in the direction you push it, and **fires the whole time your thumb is on it**. It doesn't turn the camera. |
 | **Drag anywhere else** | Turns the camera. Turning slows a little while the crosshair is on an enemy. |
 | **SWAP / JUMP** | Next to the red stick |
