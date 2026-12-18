@@ -1,14 +1,15 @@
-# Star Drift — mobile shooter
+# Bunker Sweep — mobile FPS
 
-A vertical arcade space shooter that runs in any phone browser. It's one self-contained file: `index.html`.
+A first-person shooter that runs in a phone browser. The whole game is in `index.html` and uses three.js, loaded from cdnjs.
 
-## How to play
-- **Drag anywhere** on the screen to steer. Movement is relative, so your finger never covers the ship.
-- Your ship **fires automatically**.
-- **Green orbs** upgrade your guns, up to 5 levels. Getting hit costs one gun level and one of your 3 lives.
-- Enemies: purple drones (they start shooting at Lv3), yellow zig-zaggers, and red tanks (from Lv2). Tanks fire 3-shot spreads and always drop an orb.
-- The level goes up every 400 points. Your best score is saved on your device.
-- Includes sound effects, screen shake and vibration when you're hit (on phones that support it).
+## Controls (phone, hold it sideways)
+- **Left half of the screen:** a thumbstick appears where you touch. Use it to walk.
+- **Right half:** drag to look and aim.
+- **FIRE button:** hold it for automatic fire.
+- On a computer: WASD to move, click to lock the mouse, hold the mouse button to fire.
 
-## Run it
-Open `index.html` in a mobile browser, or use the published artifact link.
+## Gameplay
+- Clear waves of hovering drones in a walled bunker arena. Each wave has more of them.
+- Purple drones are fast and fire slow orange shots you can dodge. Red heavies (from wave 2) take 6 hits and fire faster.
+- Drones that reach you deal damage on contact. Green crosses heal 35 HP: one appears each wave, and drones sometimes drop one.
+- Includes sound, hit flashes and vibration when you take damage.
