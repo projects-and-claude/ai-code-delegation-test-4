@@ -2,6 +2,9 @@
 
 A first-person shooter for phone browsers. Half of it is a concrete bunker and half is the open countryside around it, about 176 × 176 m in total. The whole game is in `index.html`, and three.js loads from cdnjs.
 
+## Fullscreen
+Hold the phone sideways and tap: the game switches to fullscreen and locks to landscape. This works in Chrome, Edge, Firefox, Samsung Internet and Opera on Android, and in Safari on iPad. Safari on iPhone doesn't let web pages go fullscreen, so there the game runs in the normal browser view.
+
 ## Controls (hold the phone sideways)
 | Control | What it does |
 |---|---|

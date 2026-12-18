@@ -26,6 +26,7 @@ import { bindKeyboardActions } from './input/keyboardMouse.js';
 import { readIntent } from './input/intent.js';
 import { updateHud } from './ui/hud.js';
 import { onPlayPressed } from './ui/overlay.js';
+import { enableLandscapeFullscreen } from './ui/fullscreen.js';
 import { startRun } from './game.js';
 
 buildWorld();
@@ -41,6 +42,7 @@ const actions = {
 bindTouchActions(actions);
 bindKeyboardActions(actions);
 onPlayPressed(startRun);
+enableLandscapeFullscreen();
 
 // ---- frame steps ----
 
