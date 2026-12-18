@@ -29,8 +29,9 @@
   <button id="play-button">PLAY</button>
 </div>
 
-<!-- three.js r128 as a classic script: it sets window.THREE (see src/lib/three.js). -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- three.js r128 (MIT, see vendor/three/LICENSE), bundled so the game needs no
+     outside servers. A classic script: it sets window.THREE (see src/lib/three.js). -->
+<script src="vendor/three/three.min.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
  * Usage:
  *   node tools/parity-test.js <baselineDir> <candidateDir> [outputDir]
  *
- * Needs Playwright with Chromium. If the CDN is unreachable, set THREE_PATH
+ * Needs Playwright with Chromium. If the CDN is unreachable (only for builds that still load it), set THREE_PATH
  * to a local three.min.js (r128), for example from `npm i three@0.128.0`.
  */
 const http = require('http');
