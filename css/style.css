@@ -1,0 +1,253 @@
+/*
+ * Layout and look of the HUD, touch controls and menu. The 3D view is a
+ * full-screen canvas behind everything (added by src/render/stage.js).
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #9cc4e4;
+  /* No scrolling, zooming, text selection or long-press menus while playing. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #fff;
+}
+
+canvas {
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- HUD ---------- */
+
+/* The HUD layer lets touches through; only real buttons catch them. */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#status-line {
+  position: absolute;
+  top: 10px;
+  left: 130px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+  font-size: 16px;
+  text-shadow: 0 1px 3px #000a;
+}
+
+#radar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #0006;
+  border: 2px solid #fff5;
+}
+
+#health-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36vw;
+  max-width: 240px;
+  height: 10px;
+  background: #0008;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#health-fill {
+  height: 100%;
+  width: 100%;
+  background: #4ef08a;
+  transition: width 0.2s;
+}
+
+#weapon {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 15px;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+
+/* Four arms around a dot; hud.js spreads the arms apart as spread grows. */
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+#crosshair i {
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 2px #000;
+  width: 2px;
+  height: 9px;
+  left: -1px;
+  top: -4px;
+}
+
+#crosshair.hit i {
+  background: #ff4d3d;
+}
+
+#crosshair-dot {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+#damage-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(transparent 45%, #c00c);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+#banner {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 900;
+  color: #ffcf4d;
+  text-shadow: 0 2px 8px #000;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+/* ---------- Touch controls ---------- */
+
+/* Both sticks sit in fixed corners and only show during a run. */
+.stick {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 2px solid #fff7;
+  background: #ffffff14;
+  display: none;
+}
+
+.stick b {
+  position: absolute;
+  left: 37px;
+  top: 37px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff9;
+}
+
+#move-stick {
+  left: 34px;
+  bottom: 34px;
+}
+
+/* Red: this stick also holds the trigger. */
+#fire-stick {
+  right: 34px;
+  bottom: 34px;
+  border-color: #ff6b4dcc;
+  background: #ff4d3d22;
+}
+
+#fire-stick b {
+  background: #ff6b4dcc;
+}
+
+.button {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #0007;
+  border: 2px solid #fff8;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+#swap-button {
+  right: 186px;
+  bottom: 112px;
+}
+
+#jump-button {
+  right: 186px;
+  bottom: 30px;
+}
+
+/* ---------- Menu / game over ---------- */
+
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #0b1a26cc;
+  text-align: center;
+  padding: 24px;
+}
+
+#menu h1 {
+  margin: 0;
+  font-size: 44px;
+  color: #ffcf4d;
+}
+
+#menu p {
+  margin: 0;
+  max-width: 380px;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+#menu button {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 14px 44px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffcf4d;
+  color: #111;
+}
