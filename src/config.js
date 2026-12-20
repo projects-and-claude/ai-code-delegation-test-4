@@ -189,7 +189,15 @@ export const ENEMIES = {
     orbitMax: 16,
     orbitTurnRate: 0.45,
     hoverIndoors: 2.3,
-    hoverOutdoors: 4.5,
+    /** Fixed outdoor flight height (the bunker's floor is at 0). */
+    cruiseHeight: 10,
+    /** Over hills taller than the cruise height, stay at least this high above the ground. */
+    groundClearance: 3,
+    /** Up-and-down hover, in metres either way. */
+    hoverBob: 0.3,
+    /** Metres outside the bunker walls where the height starts blending from indoor to outdoor, and over how long. */
+    transitionStart: 2,
+    transitionLength: 14,
     shootRange: 45,
     firstShotMin: 1.5,
     firstShotMax: 3,

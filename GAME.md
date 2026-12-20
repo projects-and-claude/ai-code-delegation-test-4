@@ -49,6 +49,6 @@ Choose a system on the start menu. The choice and sliders are remembered and app
 Head bob and sway that scale with your speed, a camera tilt when you strafe or turn, a dip when you land, shake from shots, nearby explosions and stomping walkers, and a gun that lags behind your aim.
 
 ## Enemies
-- **Drones:** circle you at range and fire slow orange shots you can dodge (the shots aim where you're heading).
+- **Drones:** fly level outside, at about 10 m, climbing only over tall hills, and drop smoothly to a low hover as they come near the bunker. They circle you at range and fire slow orange shots you can dodge (the shots aim where you're heading).
 - **Walkers** (from wave 2): heavy four-legged chargers that take 10 hits, knock you back when they reach you, and shake the ground as they come.
 - Health comes back on its own after 4 seconds without taking damage. Green crosses heal 35 HP.
