@@ -249,6 +249,7 @@ export const NAV = {
  *          their own domain (the bunker, or everything outside it) and
  *          patrol it otherwise.
  *   slots: only the CHASERS enemies closest to the player chase; the rest patrol.
+ *   both:  roles decide who may chase, then only the closest CHASERS of those do.
  */
 export const ENEMY_AI = {
   DEFAULT_MODE: 'roles',

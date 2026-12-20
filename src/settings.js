@@ -14,7 +14,7 @@ function load() {
   const result = defaults();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    if (saved.mode === 'roles' || saved.mode === 'slots') result.mode = saved.mode;
+    if (['roles', 'slots', 'both'].includes(saved.mode)) result.mode = saved.mode;
     for (const role of Object.keys(result.mix)) {
       if (Number.isFinite(saved.mix?.[role])) result.mix[role] = saved.mix[role];
     }
@@ -25,7 +25,7 @@ function load() {
   return result;
 }
 
-/** mode: 'roles' | 'slots'; mix: role → weight; chasers: attack slots. */
+/** mode: 'roles' | 'slots' | 'both'; mix: role → weight; chasers: attack slots. */
 export const settings = load();
 
 export function saveSettings() {

@@ -1,6 +1,6 @@
 /**
- * The menu's enemy settings: the switch between the roles and attack slots
- * systems, the role mix sliders and the chasers slider. Changes are saved at
+ * The menu's enemy settings: the switch between the roles, attack slots and
+ * both systems, the role mix sliders and the chasers slider. Changes are saved at
  * once and apply from the next PLAY.
  */
 import { settings, saveSettings, resetMix } from '../settings.js';
@@ -27,7 +27,10 @@ function showAll() {
     button.classList.toggle('active', isActive);
     button.setAttribute('aria-checked', String(isActive));
   }
-  for (const panel of panels) panel.style.display = panel.dataset.panel === settings.mode ? '' : 'none';
+  for (const panel of panels) {
+    const isShown = settings.mode === 'both' || panel.dataset.panel === settings.mode;
+    panel.style.display = isShown ? '' : 'none';
+  }
   for (const slider of mixSliders) slider.value = settings.mix[slider.dataset.mix];
   chasersSlider.value = settings.chasers;
   chasersSlider.nextElementSibling.textContent = settings.chasers;
