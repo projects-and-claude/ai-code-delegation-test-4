@@ -20,6 +20,21 @@ const el = {
   banner: byId('banner'),
 };
 
+/**
+ * Writes a text or style value only when it changed. Rewriting an unchanged
+ * value still makes the browser redo style and layout work every frame.
+ */
+const lastWritten = new Map();
+function write(element, key, value, apply) {
+  const id = element.id + ':' + key;
+  if (lastWritten.get(id) === value) return;
+  lastWritten.set(id, value);
+  apply(value);
+}
+const setText = (element, text) => write(element, 'text', text, (v) => (element.textContent = v));
+const setStyle = (element, property, value) =>
+  write(element, property, value, (v) => (element.style[property] = v));
+
 /** Seconds the crosshair stays red after a hit. */
 let hitMarkerTime = 0;
 on('enemyHit', () => (hitMarkerTime = 0.12));
@@ -45,25 +60,30 @@ function healthColor(health) {
   return '#ff4d3d';
 }
 
+let lastCrosshairGap = null;
+
 /** Redraws the HUD. Call once per frame during play. */
 export function updateHud(dt) {
   hitMarkerTime -= dt;
   const weapon = currentWeapon();
 
-  el.score.textContent = 'Score ' + session.score;
-  el.wave.textContent = 'Wave ' + session.wave;
-  el.enemiesLeft.textContent = enemies.length + ' left';
-  el.health.style.width = player.health + '%';
-  el.health.style.background = healthColor(player.health);
+  setText(el.score, 'Score ' + session.score);
+  setText(el.wave, 'Wave ' + session.wave);
+  setText(el.enemiesLeft, enemies.length + ' left');
+  setStyle(el.health, 'width', player.health + '%');
+  setStyle(el.health, 'background', healthColor(player.health));
   const ammo = arsenal.reloadRemaining ? 'RELOADING…' : arsenal.ammo[arsenal.currentId] + ' / ' + weapon.magazineSize;
-  el.weapon.textContent = weapon.label + '  ' + ammo;
+  setText(el.weapon, weapon.label + '  ' + ammo);
 
   // The crosshair opens up with spread and with each shot's FOV punch.
   const gap = 8 + (arsenal.spreadBloom + weapon.baseSpread) * 260 + cameraFx.fovPunch * 2;
-  el.crosshairArms.forEach((arm, i) => {
-    const angle = i * Math.PI / 2;
-    arm.style.transform = `translate(${Math.sin(angle) * gap}px,${-Math.cos(angle) * gap}px) rotate(${angle}rad)`;
-  });
+  if (lastCrosshairGap !== gap) {
+    lastCrosshairGap = gap;
+    el.crosshairArms.forEach((arm, i) => {
+      const angle = i * Math.PI / 2;
+      arm.style.transform = `translate(${Math.sin(angle) * gap}px,${-Math.cos(angle) * gap}px) rotate(${angle}rad)`;
+    });
+  }
   el.crosshair.classList.toggle('hit', hitMarkerTime > 0);
 
   drawRadar();

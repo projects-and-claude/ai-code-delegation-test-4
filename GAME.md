@@ -5,6 +5,12 @@ A first-person shooter for phone browsers. Half of it is a concrete bunker and h
 ## Fullscreen
 Hold the phone sideways and tap: the game switches to fullscreen and locks to landscape. This works in Chrome, Edge, Firefox, Samsung Internet and Opera on Android, and in Safari on iPad. Safari on iPhone doesn't let web pages go fullscreen, so there the game runs in the normal browser view.
 
+## Battery
+- **Frame cap:** the game draws at most 60 frames a second during play and 30 on the menu and game-over screens. Phones with 90–144 Hz screens would otherwise draw up to 144 a second. A 120 Hz screen draws at 60; a 90 Hz one still draws at 90, because 45 would look choppy.
+- **Resolution:** the 3D view renders at up to 1.5× the screen's CSS pixels, instead of the phone's full 2–3×, to save GPU work.
+- **HUD:** text and bars update only when their values change.
+- **Tuning:** the limits are in `RENDER` in `src/config.js`.
+
 ## Controls (hold the phone sideways)
 | Control | What it does |
 |---|---|
