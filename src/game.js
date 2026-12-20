@@ -2,7 +2,8 @@
  * The rules of a run: starting, waves, scoring, the player taking damage,
  * and game over.
  */
-import { WAVES } from './config.js';
+import { WAVES, ENEMY_AI } from './config.js';
+import { settings } from './settings.js';
 import { session } from './state.js';
 import { on } from './events.js';
 import { audioContext, sfx } from './audio/sfx.js';
@@ -11,6 +12,7 @@ import { player, resetPlayer } from './player/player.js';
 import { addTrauma } from './player/cameraFx.js';
 import { resetArsenal } from './weapons/weapons.js';
 import { enemies, spawnEnemy, clearEnemies } from './enemies/enemies.js';
+import { assignRoles } from './enemies/roles.js';
 import { clearProjectiles } from './enemies/projectiles.js';
 import { addHealthPickup, clearPickups } from './items/pickups.js';
 import { clearParticles } from './fx/particles.js';
@@ -40,13 +42,24 @@ export function startRun() {
   startNextWave();
 }
 
+/** Each enemy's role for this wave; all null in attack slots mode (see config.js ENEMY_AI). */
+function rolesForWave(wave, count) {
+  if (settings.mode === 'slots') return Array(count).fill(null);
+  if (wave === 1) return Array(count).fill(ENEMY_AI.FIRST_WAVE_ROLE);
+  return assignRoles(count, settings.mix);
+}
+
 function startNextWave() {
   session.wave++;
   const wave = session.wave;
   const count = WAVES.BASE + wave * WAVES.PER_WAVE;
+  const roles = rolesForWave(wave, count);
   for (let i = 0; i < count; i++) {
     const isWalker = wave >= WAVES.WALKERS_FROM_WAVE && i % 3 === 2;
-    spawnEnemy(isWalker ? 'walker' : 'drone');
+    const role = roles[i];
+    // Wave 1 is fought in the bunker, where the run starts.
+    const domain = wave === 1 ? 'inside' : role === 'inside' || role === 'outside' ? role : 'any';
+    spawnEnemy(isWalker ? 'walker' : 'drone', role, domain);
   }
   if (wave > 1) {
     for (let i = 0; i < WAVES.HEALTH_PICKUPS_PER_WAVE; i++) {

@@ -251,3 +251,89 @@ canvas {
   background: #ffcf4d;
   color: #111;
 }
+
+/* Enemy settings on the menu: the roles / attack slots switch and its sliders. */
+#enemy-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.mode-switch {
+  display: flex;
+  border: 2px solid #ffcf4d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#menu .mode-switch button {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  border-radius: 0;
+  background: transparent;
+  color: #ffcf4d;
+}
+
+#menu .mode-switch button.active {
+  background: #ffcf4d;
+  color: #111;
+}
+
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.setting-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setting-row input[type='range'] {
+  width: 90px;
+  accent-color: #ffcf4d;
+}
+
+.setting-row output {
+  min-width: 34px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+#menu button.small {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+/* Phones held sideways are short: tighten the menu so it all fits. */
+@media (max-height: 460px) {
+  #menu {
+    gap: 8px;
+    padding: 10px 24px;
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+
+  #menu h1 {
+    font-size: 28px;
+  }
+
+  #menu p {
+    max-width: 640px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  #menu #play-button {
+    margin-top: 2px;
+    padding: 10px 40px;
+  }
+}

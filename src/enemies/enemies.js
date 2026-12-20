@@ -16,6 +16,7 @@ import { sfx } from '../audio/sfx.js';
 import { addHealthPickup } from '../items/pickups.js';
 import { emit } from '../events.js';
 import { moveEnemy } from './movement.js';
+import { updateAttackSlots, clearAttackSlots } from './attackSlots.js';
 import { createDrone, updateDrone, droneSpawnHeight } from './drone.js';
 import { createWalker, updateWalker, walkerSpawnHeight, WALKER_BODY_HEIGHT } from './walker.js';
 
@@ -37,11 +38,16 @@ export const ENEMY_TYPES = {
 
 export const enemies = [];
 
-/** Spawns an enemy of `typeName` somewhere away from the player. */
-export function spawnEnemy(typeName) {
+/**
+ * Spawns an enemy of `typeName` somewhere away from the player.
+ * @param role   'hunter', 'inside', 'outside' (roles mode), or null (attack slots mode)
+ * @param domain where to spawn: 'inside', 'outside' or 'any'
+ */
+export function spawnEnemy(typeName, role = null, domain = 'any') {
   const type = ENEMY_TYPES[typeName];
   const enemy = type.create();
-  const [x, z] = findSpawnPoint(WAVES.SPAWN_MIN_DISTANCE, player.position);
+  enemy.role = role;
+  const [x, z] = findSpawnPoint(WAVES.SPAWN_MIN_DISTANCE, player.position, domain);
   enemy.root.position.set(x, type.spawnHeight(x, z), z);
   enemy.knockback = new THREE.Vector3();
   enemy.age = randomBetween(0, 6);
@@ -94,6 +100,7 @@ function killEnemy(enemy) {
 export function updateEnemies(dt) {
   // Every enemy routes to the player; this only recomputes when the player changes cell.
   setNavTarget(player.position);
+  updateAttackSlots(enemies, dt);
   for (const enemy of enemies) {
     const position = enemy.root.position;
     const dx = player.position.x - position.x;
@@ -118,6 +125,7 @@ export function updateEnemies(dt) {
 }
 
 export function clearEnemies() {
+  clearAttackSlots();
   for (const enemy of enemies) scene.remove(enemy.root);
   enemies.length = 0;
 }
