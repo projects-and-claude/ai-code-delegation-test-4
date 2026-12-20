@@ -15,7 +15,8 @@ import { burst } from '../fx/particles.js';
 import { sfx } from '../audio/sfx.js';
 import { addHealthPickup } from '../items/pickups.js';
 import { emit } from '../events.js';
-import { moveEnemy } from './movement.js';
+import { moveEnemy, roleAllows, routeLayerOf } from './movement.js';
+import { settings } from '../settings.js';
 import { updateAttackSlots, clearAttackSlots } from './attackSlots.js';
 import { createDrone, updateDrone, droneSpawnHeight } from './drone.js';
 import { createWalker, updateWalker, walkerSpawnHeight, WALKER_BODY_HEIGHT } from './walker.js';
@@ -100,7 +101,7 @@ function killEnemy(enemy) {
 export function updateEnemies(dt) {
   // Every enemy routes to the player; this only recomputes when the player changes cell.
   setNavTarget(player.position);
-  updateAttackSlots(enemies, dt);
+  updateAttackSlots(enemies, dt, settings.mode === 'both' ? roleAllows : () => true, routeLayerOf);
   for (const enemy of enemies) {
     const position = enemy.root.position;
     const dx = player.position.x - position.x;

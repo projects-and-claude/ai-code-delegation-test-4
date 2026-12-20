@@ -37,6 +37,7 @@ Choose a system on the start menu. The choice and sliders are remembered and app
   - **Who chases:** only the closest few enemies, by route, chase and attack. The slider sets how many (1–15, default 4).
   - **Everyone else:** patrols where they are.
   - **Wave 1:** spawns inside the bunker.
+- **Both:** roles decide who may chase you; then only the closest few of those (the Chasers slider) actually do. Both sets of sliders show. Guards that can't chase you never take a slot.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight

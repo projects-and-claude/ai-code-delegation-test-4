@@ -42,17 +42,26 @@ function layerOf(enemy) {
   return isGuard(enemy) ? `${base}-${enemy.role}` : base;
 }
 
+/** The nav layer `enemy` routes on (exported for ranking attack slots). */
+export const routeLayerOf = (enemy) => layerOf(enemy);
+
 /** The point `enemy` should head for next on its way to the player. */
 export const routeToPlayer = (enemy) => nextStep(enemy.root.position, layerOf(enemy));
 
 /** True when `enemy` can move straight to `point` without going around anything. */
 export const canGoStraightTo = (enemy, point) => isWayClear(layerOf(enemy), enemy.root.position, point);
 
+/** True when `enemy`'s role lets it chase now: hunters always, guards only in their own domain. */
+export function roleAllows(enemy) {
+  if (!isGuard(enemy)) return true;
+  return domainOf(player.position.x, player.position.z) === enemy.role;
+}
+
 /** True when the active system lets `enemy` chase the player right now. */
 function isAllowedToChase(enemy) {
   if (settings.mode === 'slots') return hasAttackSlot(enemy);
-  if (!isGuard(enemy)) return true;
-  return domainOf(player.position.x, player.position.z) === enemy.role;
+  if (settings.mode === 'both') return roleAllows(enemy) && hasAttackSlot(enemy);
+  return roleAllows(enemy);
 }
 
 /**

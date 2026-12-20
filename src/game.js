@@ -42,7 +42,7 @@ export function startRun() {
   startNextWave();
 }
 
-/** Each enemy's role for this wave; all null in attack slots mode (see config.js ENEMY_AI). */
+/** Each enemy's role for this wave; all null in attack-slots-only mode (see config.js ENEMY_AI). */
 function rolesForWave(wave, count) {
   if (settings.mode === 'slots') return Array(count).fill(null);
   if (wave === 1) return Array(count).fill(ENEMY_AI.FIRST_WAVE_ROLE);
