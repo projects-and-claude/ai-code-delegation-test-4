@@ -7,13 +7,15 @@ import { cellCenter, isOpenCell } from './bunkerLayout.js';
 /**
  * A random open bunker cell or patch of dry land, at least `minDistance`
  * metres from `awayFrom`. Returns [x, z].
+ * @param domain 'inside' (the bunker), 'outside', or 'any' (either, 50/50)
  */
-export function findSpawnPoint(minDistance, awayFrom) {
+export function findSpawnPoint(minDistance, awayFrom, domain = 'any') {
   const half = BUNKER.HALF_SIZE;
   for (let attempt = 0; attempt < 80; attempt++) {
     let x;
     let z;
-    if (Math.random() < 0.5) {
+    const isInside = domain === 'any' ? Math.random() < 0.5 : domain === 'inside';
+    if (isInside) {
       const column = 1 + Math.floor(Math.random() * 14);
       const row = 1 + Math.floor(Math.random() * 14);
       if (!isOpenCell(column, row)) continue;
@@ -28,5 +30,5 @@ export function findSpawnPoint(minDistance, awayFrom) {
     }
     if (Math.hypot(x - awayFrom.x, z - awayFrom.z) >= minDistance) return [x, z];
   }
-  return [cellCenter(1), cellCenter(14)];
+  return domain === 'outside' ? [0, -(half + 20)] : [cellCenter(1), cellCenter(14)];
 }

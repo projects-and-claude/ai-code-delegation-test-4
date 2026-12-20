@@ -3,7 +3,7 @@
  * and shakes the ground as it gets close.
  */
 import { THREE } from '../lib/three.js';
-import { ENEMIES, WORLD } from '../config.js';
+import { ENEMIES, ENEMY_AI, WORLD } from '../config.js';
 import { randomBetween } from '../util/math.js';
 import { darkMetal, enemyEye, boxMesh } from '../render/materials.js';
 import { terrainHeight } from '../world/terrain.js';
@@ -11,7 +11,8 @@ import { player, shovePlayer } from '../player/player.js';
 import { addTrauma } from '../player/cameraFx.js';
 import { session } from '../state.js';
 import { emit } from '../events.js';
-import { moveEnemy, routeToPlayer } from './movement.js';
+import { moveEnemy, routeToPlayer, chooseIntent } from './movement.js';
+import { patrolGoal, resetPatrol } from './patrol.js';
 
 const STATS = ENEMIES.walker;
 
@@ -60,12 +61,21 @@ export function updateWalker(walker, dt, context) {
   const position = walker.root.position;
   const { dx, dz, distance } = context;
 
-  const speed = walker.speed + session.wave * 0.2;
-  const goal = routeToPlayer(walker);
+  const intent = chooseIntent(walker);
+  let goal;
+  if (intent === 'chase') {
+    resetPatrol(walker);
+    goal = routeToPlayer(walker);
+  } else if (intent === 'hold') {
+    goal = { x: position.x, z: position.z };
+  } else {
+    goal = patrolGoal(walker);
+  }
+  const speed = (walker.speed + session.wave * 0.2) * (intent === 'patrol' ? ENEMY_AI.PATROL_SPEED_SHARE : 1);
   const gx = goal.x - position.x;
   const gz = goal.z - position.z;
   const goalDistance = Math.hypot(gx, gz);
-  if (distance > 1.8 && goalDistance > 0.1) {
+  if ((intent !== 'chase' || distance > 1.8) && goalDistance > 0.1) {
     moveEnemy(walker, gx / goalDistance * speed * dt, gz / goalDistance * speed * dt);
   }
   position.y = Math.max(terrainHeight(position.x, position.z), WORLD.WATER_LEVEL - 1);
@@ -76,7 +86,7 @@ export function updateWalker(walker, dt, context) {
   });
 
   walker.cooldown -= dt;
-  if (distance < STATS.meleeRange && walker.cooldown <= 0) {
+  if (intent !== 'patrol' && distance < STATS.meleeRange && walker.cooldown <= 0) {
     walker.cooldown = STATS.meleeCooldown;
     emit('playerHit', { amount: STATS.meleeDamage });
     shovePlayer(new THREE.Vector3(dx / distance, 0, dz / distance).multiplyScalar(STATS.meleeShove));

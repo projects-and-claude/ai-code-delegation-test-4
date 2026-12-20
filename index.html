@@ -26,6 +26,21 @@
 <div id="menu">
   <h1 id="menu-title">WILDLANDS SWEEP</h1>
   <p id="menu-message">Clear the bunker and the hills around it. The left stick moves you (push it all the way forward to sprint). The red stick on the right also moves you, and fires the whole time it's held. Drag anywhere else to look. SWAP switches rifle and shotgun. Turn your phone sideways.</p>
+  <div id="enemy-settings">
+    <div class="mode-switch" role="radiogroup" aria-label="Who chases you">
+      <button type="button" data-mode="roles">ROLES</button>
+      <button type="button" data-mode="slots">ATTACK SLOTS</button>
+    </div>
+    <div class="setting-row" data-panel="roles">
+      <label>Hunters <input type="range" min="0" max="10" step="1" data-mix="hunter"><output></output></label>
+      <label>Inside guards <input type="range" min="0" max="10" step="1" data-mix="inside"><output></output></label>
+      <label>Outside guards <input type="range" min="0" max="10" step="1" data-mix="outside"><output></output></label>
+      <button type="button" id="mix-reset" class="small">RESET</button>
+    </div>
+    <div class="setting-row" data-panel="slots">
+      <label>Chasers at once <input type="range" min="1" max="15" step="1" id="chasers"><output></output></label>
+    </div>
+  </div>
   <button id="play-button">PLAY</button>
 </div>
 

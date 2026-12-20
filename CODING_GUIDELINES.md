@@ -31,6 +31,7 @@ css/style.css       all styling
 src/
   main.js           entry point: wires modules together, runs the frame loop
   config.js         every tunable number (speeds, damage, timings, sizes)
+  settings.js       options chosen on the start menu, saved in localStorage
   state.js          the small shared session state (mode, score, wave, clock)
   events.js         tiny publish/subscribe bus for cross-module events
   lib/three.js      the single place that touches the global THREE object
@@ -83,6 +84,11 @@ Rules for the layout:
   - **`moveEnemy`:** use it for any change of position, including knockback, so enemies collide the same way the player does.
   - **`routeToPlayer`:** use it to decide where an enemy heads next.
   - **Don't move an enemy's position directly.**
+- **Whether an enemy chases or patrols comes from `chooseIntent` in `movement.js`.**
+  - **Roles** (`roles.js`): guards route on domain-limited nav layers such as `ground-inside`.
+  - **Attack slots** (`attackSlots.js`): slots go to the enemies nearest by route.
+  - **Patrolling** is in `patrol.js`.
+  - **Menu options** live in `src/settings.js`.
 
 ## 4. State
 

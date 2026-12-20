@@ -9,10 +9,11 @@
  * number of steps to the target (a "flow field"). An enemy goes straight at
  * the target when the way is clear, and otherwise follows the steps down,
  * cutting ahead to the furthest step it can reach in a straight line.
- * Doors need no special handling: they're just open cells.
+ * Doors need no special handling: they're just open cells. Guards that must
+ * stay in the bunker (or outside it) use layers with the other domain blocked.
  */
 import { NAV } from '../config.js';
-import { isBunkerWall } from './bunkerLayout.js';
+import { isBunkerWall, isInsideBunker } from './bunkerLayout.js';
 import { forEachBoxCollider, forEachCircleCollider } from './collision.js';
 
 const CELL = NAV.CELL_SIZE;
@@ -25,7 +26,25 @@ const createLayer = () => ({
   blocked: new Uint8Array(SIDE * SIDE),
   steps: new Uint16Array(SIDE * SIDE).fill(UNREACHED),
 });
-const layers = { ground: createLayer(), air: createLayer() };
+/**
+ * Full layers for enemies that may go anywhere, and one per domain (the
+ * bunker, or everything outside it) for guards that must stay in theirs.
+ */
+const layers = {
+  ground: createLayer(),
+  air: createLayer(),
+  'ground-inside': createLayer(),
+  'ground-outside': createLayer(),
+  'air-inside': createLayer(),
+  'air-outside': createLayer(),
+};
+const DOMAIN_LAYERS = [
+  ['ground-inside', 'ground', 'inside'], ['ground-outside', 'ground', 'outside'],
+  ['air-inside', 'air', 'inside'], ['air-outside', 'air', 'outside'],
+];
+
+/** 'inside' for a point in the bunker, 'outside' for anywhere else. */
+export const domainOf = (x, z) => (isInsideBunker(x, z) ? 'inside' : 'outside');
 
 const toColumn = (x) => Math.min(SIDE - 1, Math.max(0, Math.floor((x + EXTENT) / CELL)));
 const centerOf = (index) => (index + 0.5) * CELL - EXTENT;
@@ -62,6 +81,16 @@ export function buildNavGrid() {
     blockArea(b.x0 - grown, b.x1 + grown, b.z0 - grown, b.z1 + grown,
       (x, z) => x > b.x0 - grown && x < b.x1 + grown && z > b.z0 - grown && z < b.z1 + grown);
   });
+  // Domain layers: the full layer, with the other domain blocked as well.
+  for (const [name, base, domain] of DOMAIN_LAYERS) {
+    const blocked = layers[name].blocked;
+    blocked.set(layers[base].blocked);
+    for (let row = 0; row < SIDE; row++) {
+      for (let column = 0; column < SIDE; column++) {
+        if (domainOf(centerOf(column), centerOf(row)) !== domain) blocked[row * SIDE + column] = 1;
+      }
+    }
+  }
 }
 
 // The eight neighbours, as [column offset, row offset].
@@ -114,6 +143,17 @@ export function setNavTarget(position) {
   targetCell = cell;
   fillSteps(layers.ground);
   fillSteps(layers.air);
+  // Only the player's own domain needs routes; guards elsewhere patrol.
+  const domain = domainOf(position.x, position.z);
+  for (const [name, , layerDomain] of DOMAIN_LAYERS) {
+    if (layerDomain === domain) fillSteps(layers[name]);
+  }
+}
+
+/** Grid steps from `position` to the nav target on `layer`; Infinity if unreachable. */
+export function stepsToTarget(position, layer) {
+  const steps = layers[layer].steps[cellIndex(position.x, position.z)];
+  return steps === UNREACHED ? Infinity : steps;
 }
 
 /**
@@ -159,7 +199,8 @@ function stepDown(layer, cell) {
 
 /**
  * Where an enemy at `from` should head next to reach the nav target.
- * @param kind 'ground' (walkers) or 'air' (drones)
+ * @param kind a layer name: 'ground' (walkers) or 'air' (drones), optionally
+ *   limited to a domain, as in 'ground-inside'
  * @returns {{x:number, z:number}} a point to move straight towards
  */
 export function nextStep(from, kind) {

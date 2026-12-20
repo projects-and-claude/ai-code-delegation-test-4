@@ -87,6 +87,8 @@ function onTouchStart(event) {
 }
 
 function onTouchMove(event) {
+  // Outside a run, let drags through so the menu's sliders work.
+  if (session.mode !== 'play') return;
   event.preventDefault();
   for (const touch of event.changedTouches) {
     if (touch.identifier === moveStick.touchId) dragStick(moveStick, touch);

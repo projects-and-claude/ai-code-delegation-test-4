@@ -235,6 +235,34 @@ export const NAV = {
   PATH_HALF_WIDTH: 0.9,
 };
 
+/**
+ * Who chases the player. Two systems, chosen on the start menu:
+ *   roles: hunters chase anywhere; inside and outside guards chase only in
+ *          their own domain (the bunker, or everything outside it) and
+ *          patrol it otherwise.
+ *   slots: only the CHASERS enemies closest to the player chase; the rest patrol.
+ */
+export const ENEMY_AI = {
+  DEFAULT_MODE: 'roles',
+  /** Relative shares of each role, from wave 2 on. */
+  DEFAULT_MIX: { hunter: 1, inside: 1, outside: 1 },
+  /** Wave 1 is all this role (the run starts in the bunker). */
+  FIRST_WAVE_ROLE: 'inside',
+  DEFAULT_CHASERS: 4,
+  MAX_CHASERS: 15,
+  /** A chaser must be this many grid steps closer to take another's slot. */
+  SLOT_STICKINESS_STEPS: 3,
+  SLOT_REASSIGN_SECONDS: 1,
+  /** After losing the player (or a slot), an enemy keeps attacking this long, then patrols. */
+  GIVE_UP_SECONDS: 4,
+  /** Patrolling moves at this share of normal speed. */
+  PATROL_SPEED_SHARE: 0.5,
+  /** Patrol points stay at least this far from any door. */
+  PATROL_DOOR_CLEARANCE: 10,
+  /** Pick a new patrol point after this long, even if not there yet. */
+  PATROL_POINT_SECONDS: 6,
+};
+
 export const WAVES = {
   /** Enemies in wave n = BASE + PER_WAVE * n. */
   BASE: 2,

@@ -25,6 +25,18 @@ Hold the phone sideways and tap: the game switches to fullscreen and locks to la
 - **Outside:** a ring of hills, lakes, forest, rocks and 7 groups of stone ruins, with mountains around the edge. It's much smaller than before, so fights stay at a range where you can aim.
 - Enemies spawn both inside and outside and find their way to you through the corridors and doors. Walkers go around trees, rocks and ruins; drones fly over them but never through the bunker. Walls block their shots and yours.
 - Ruins never stand against the bunker or in front of its doors.
+
+## Who chases you
+Choose a system on the start menu. The choice and sliders are remembered and apply from the next PLAY.
+- **Roles:**
+  - **Hunters** chase you anywhere.
+  - **Inside guards** chase you only while you're in the bunker; **outside guards** only while you're outside.
+  - **When you leave a guard's domain:** the guard keeps attacking for about 4 seconds, then gives up and patrols its own area, away from the doors.
+  - **Sliders:** set the mix (default one third each). Wave 1 is always all inside guards.
+- **Attack slots:**
+  - **Who chases:** only the closest few enemies, by route, chase and attack. The slider sets how many (1–15, default 4).
+  - **Everyone else:** patrols where they are.
+  - **Wave 1:** spawns inside the bunker.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight
