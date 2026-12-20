@@ -36,7 +36,8 @@ src/
   lib/three.js      the single place that touches the global THREE object
   util/             pure helpers with no game knowledge (math, random, dom)
   render/           renderer, scene, camera, frame pacing
-  world/            everything static: terrain, bunker, scenery, sky, collision
+  world/            everything static: terrain, bunker, scenery, sky, collision,
+                    and the nav grid enemies route with
   player/           player physics and the camera rig (bob, shake, recoil)
   weapons/          weapon data, gun models, firing, view-model animation
   enemies/          one file per enemy type, the shared manager, enemy projectiles
@@ -77,6 +78,11 @@ Rules for the layout:
 - **Only `src/lib/three.js` reads `window.THREE`.** Everything else imports
   `THREE` from there, so swapping in a different three.js build is a
   one-line change.
+
+- **Enemy movement goes through `enemies/movement.js`:**
+  - **`moveEnemy`:** use it for any change of position, including knockback, so enemies collide the same way the player does.
+  - **`routeToPlayer`:** use it to decide where an enemy heads next.
+  - **Don't move an enemy's position directly.**
 
 ## 4. State
 

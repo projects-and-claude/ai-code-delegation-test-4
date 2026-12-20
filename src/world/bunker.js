@@ -58,7 +58,8 @@ export function buildBunker() {
     wall.castShadow = wall.receiveShadow = true;
     scene.add(wall);
     addSolidMesh(wall);
-    addBoxCollider({ x0: x - cell / 2, x1: x + cell / 2, z0: z - cell / 2, z1: z + cell / 2, top: wallHeight });
+    addBoxCollider({ x0: x - cell / 2, x1: x + cell / 2, z0: z - cell / 2, z1: z + cell / 2, top: wallHeight,
+      isBunkerWall: true });
   }));
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size),

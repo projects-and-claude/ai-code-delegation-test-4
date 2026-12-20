@@ -8,6 +8,7 @@ import { buildSky } from './sky.js';
 import { buildTerrain } from './terrain.js';
 import { buildBunker } from './bunker.js';
 import { buildRuins, buildTreesAndRocks, buildClouds } from './scenery.js';
+import { buildNavGrid } from './navGrid.js';
 
 export function buildWorld() {
   const random = createSeededRandom(WORLD.SEED);
@@ -17,4 +18,6 @@ export function buildWorld() {
   buildRuins(random);
   buildTreesAndRocks(random);
   buildClouds();
+  // Last: the grid reads every collider added above.
+  buildNavGrid();
 }

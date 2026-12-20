@@ -7,11 +7,11 @@ import { ENEMIES, WORLD } from '../config.js';
 import { randomBetween } from '../util/math.js';
 import { darkMetal, enemyEye, boxMesh } from '../render/materials.js';
 import { terrainHeight } from '../world/terrain.js';
-import { routeThroughDoors, moveAvoidingWalls } from '../world/bunkerLayout.js';
 import { player, shovePlayer } from '../player/player.js';
 import { addTrauma } from '../player/cameraFx.js';
 import { session } from '../state.js';
 import { emit } from '../events.js';
+import { moveEnemy, routeToPlayer } from './movement.js';
 
 const STATS = ENEMIES.walker;
 
@@ -61,12 +61,12 @@ export function updateWalker(walker, dt, context) {
   const { dx, dz, distance } = context;
 
   const speed = walker.speed + session.wave * 0.2;
-  const goal = routeThroughDoors(position, { x: player.position.x, z: player.position.z });
+  const goal = routeToPlayer(walker);
   const gx = goal.x - position.x;
   const gz = goal.z - position.z;
   const goalDistance = Math.hypot(gx, gz);
   if (distance > 1.8 && goalDistance > 0.1) {
-    moveAvoidingWalls(position, gx / goalDistance * speed * dt, gz / goalDistance * speed * dt);
+    moveEnemy(walker, gx / goalDistance * speed * dt, gz / goalDistance * speed * dt);
   }
   position.y = Math.max(terrainHeight(position.x, position.z), WORLD.WATER_LEVEL - 1);
 

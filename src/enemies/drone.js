@@ -3,17 +3,16 @@
  * and lobs slow shots. Indoors it hunts you through the corridors.
  */
 import { THREE } from '../lib/three.js';
-import { ENEMIES, WORLD } from '../config.js';
+import { ENEMIES, WORLD, BUNKER } from '../config.js';
 import { randomBetween } from '../util/math.js';
 import { steel, enemyEye } from '../render/materials.js';
 import { terrainHeight } from '../world/terrain.js';
-import {
-  isInsideBunker, hasLineOfSight, routeThroughDoors, moveAvoidingWalls,
-} from '../world/bunkerLayout.js';
+import { isInsideBunker, hasLineOfSight } from '../world/bunkerLayout.js';
 import { player } from '../player/player.js';
 import { sfx } from '../audio/sfx.js';
 import { session } from '../state.js';
 import { fireProjectile } from './projectiles.js';
+import { moveEnemy, routeToPlayer, canGoStraightTo } from './movement.js';
 
 const STATS = ENEMIES.drone;
 
@@ -55,22 +54,38 @@ export function droneSpawnHeight(x, z) {
   return isInsideBunker(x, z, 6) ? STATS.hoverIndoors : terrainHeight(x, z) + 5;
 }
 
-/** Where the drone wants to be right now. */
+/** Circling points closer than this to the bunker are moved out, so drones circling you outside don't dive in and out of it. */
+const ORBIT_BUNKER_MARGIN = 6;
+
+/** Moves an outdoor point that's too close to the bunker out past its nearest side. */
+function keepOutsideBunker(point) {
+  if (!isInsideBunker(point.x, point.z, ORBIT_BUNKER_MARGIN)) return point;
+  const edge = BUNKER.HALF_SIZE + ORBIT_BUNKER_MARGIN;
+  if (Math.abs(point.x) > Math.abs(point.z)) return { x: Math.sign(point.x) * edge, z: point.z };
+  return { x: point.x, z: Math.sign(point.z || 1) * edge };
+}
+
+/**
+ * Where the drone wants to be right now.
+ * Player inside: hunt them through the doors and corridors, and hover once
+ * close with a clear view. Player outside: circle them, staying outdoors.
+ */
 function chooseGoal(drone, position, distance, canSee) {
   const target = player.position;
-  const bothIndoors = isInsideBunker(target.x, target.z, 1) && isInsideBunker(position.x, position.z, 1);
-  if (bothIndoors) {
-    if (!canSee) {
-      // Lost sight: wander in a slow circle until it finds you again.
-      return { x: position.x + Math.cos(drone.age * 0.7) * 5, z: position.z + Math.sin(drone.age * 0.7) * 5 };
-    }
-    return distance > 5 ? { x: target.x, z: target.z } : { x: position.x, z: position.z };
+  if (isInsideBunker(target.x, target.z, 1)) {
+    if (canSee && distance <= 5) return { x: position.x, z: position.z };
+    return routeToPlayer(drone);
   }
+  // Still inside while you're out: find the way out first.
+  if (isInsideBunker(position.x, position.z, 1)) return routeToPlayer(drone);
+
   const orbit = distance > 30 ? distance * 0.6 : drone.orbitRadius;
-  return {
+  const goal = keepOutsideBunker({
     x: target.x - Math.cos(drone.orbitAngle) * orbit,
     z: target.z - Math.sin(drone.orbitAngle) * orbit,
-  };
+  });
+  // The bunker is in the way: go around it towards you instead.
+  return canGoStraightTo(drone, goal) ? goal : routeToPlayer(drone);
 }
 
 function hoverHeight(drone, position) {
@@ -100,7 +115,7 @@ export function updateDrone(drone, dt, context) {
 
   drone.orbitAngle += dt * STATS.orbitTurnRate * drone.orbitDirection;
   const canSee = hasLineOfSight(position, player.position);
-  const goal = routeThroughDoors(position, chooseGoal(drone, position, distance, canSee));
+  const goal = chooseGoal(drone, position, distance, canSee);
 
   const height = hoverHeight(drone, position);
   const gx = goal.x - position.x;
@@ -108,7 +123,7 @@ export function updateDrone(drone, dt, context) {
   const goalDistance = Math.hypot(gx, gz);
   if (goalDistance > 0.3) {
     const step = Math.min(goalDistance, drone.speed * dt);
-    moveAvoidingWalls(position, gx / goalDistance * step, gz / goalDistance * step);
+    moveEnemy(drone, gx / goalDistance * step, gz / goalDistance * step);
   }
   position.y += (height - position.y) * Math.min(1, dt * 3);
   drone.ring.rotation.z += dt * 4;

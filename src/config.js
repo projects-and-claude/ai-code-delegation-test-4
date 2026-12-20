@@ -197,6 +197,8 @@ export const ENEMIES = {
     shotIntervalMax: 3.2,
     shotDamage: 9,
     shotSpeed: 20,
+    /** Collision radius, in metres. */
+    radius: 0.9,
     radarColor: '#c79bff',
     radarSize: 7,
   },
@@ -208,6 +210,8 @@ export const ENEMIES = {
     meleeDamage: 18,
     meleeCooldown: 1,
     meleeShove: 8,
+    /** Collision radius, in metres: the body is about this wide. */
+    radius: 1.3,
     radarColor: '#ff6b3d',
     radarSize: 9,
   },
@@ -215,6 +219,20 @@ export const ENEMIES = {
   HIT_FLASH: 0.06,
   KNOCKBACK_DECAY: 6,
   PROJECTILE_LIFETIME: 4,
+};
+
+/** Enemy route-finding (see src/world/navGrid.js). */
+export const NAV = {
+  /** Grid cell size. Bunker walls fall exactly on cell edges, so keep it a divisor of BUNKER.CELL_SIZE. */
+  CELL_SIZE: 2,
+  /** The grid covers ±this many metres; at least WORLD.ENEMY_LIMIT. */
+  HALF_EXTENT: 86,
+  /** Extra space kept around trees, rocks and ruins on the walkers' grid. */
+  CLEARANCE: 0.7,
+  /** How many cells ahead along the route an enemy looks for a straight shortcut. */
+  LOOKAHEAD_CELLS: 14,
+  /** Half the width of the corridor a straight path must have clear. */
+  PATH_HALF_WIDTH: 0.9,
 };
 
 export const WAVES = {
