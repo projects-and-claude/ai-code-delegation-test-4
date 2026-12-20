@@ -23,7 +23,8 @@ Hold the phone sideways and tap: the game switches to fullscreen and locks to la
 ## The map
 - **Bunker** (64 × 64 m, centre of the map): the corridors and rooms from the first FPS version, now with a roof, warm ceiling lamps and a door in the middle of each side. You start inside.
 - **Outside:** a ring of hills, lakes, forest, rocks and 7 groups of stone ruins, with mountains around the edge. It's much smaller than before, so fights stay at a range where you can aim.
-- Enemies spawn both inside and outside, and use the doors to follow you between the two. Walls block their shots and yours.
+- Enemies spawn both inside and outside and find their way to you through the corridors and doors. Walkers go around trees, rocks and ruins; drones fly over them but never through the bunker. Walls block their shots and yours.
+- Ruins never stand against the bunker or in front of its doors.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight

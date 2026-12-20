@@ -7,7 +7,7 @@ import { THREE } from '../lib/three.js';
 import { ENEMIES, PICKUPS, WAVES } from '../config.js';
 import { clamp, randomBetween } from '../util/math.js';
 import { scene } from '../render/stage.js';
-import { moveAvoidingWalls } from '../world/bunkerLayout.js';
+import { setNavTarget } from '../world/navGrid.js';
 import { findSpawnPoint } from '../world/spawnPoints.js';
 import { player } from '../player/player.js';
 import { addTrauma } from '../player/cameraFx.js';
@@ -15,6 +15,7 @@ import { burst } from '../fx/particles.js';
 import { sfx } from '../audio/sfx.js';
 import { addHealthPickup } from '../items/pickups.js';
 import { emit } from '../events.js';
+import { moveEnemy } from './movement.js';
 import { createDrone, updateDrone, droneSpawnHeight } from './drone.js';
 import { createWalker, updateWalker, walkerSpawnHeight, WALKER_BODY_HEIGHT } from './walker.js';
 
@@ -91,6 +92,8 @@ function killEnemy(enemy) {
 }
 
 export function updateEnemies(dt) {
+  // Every enemy routes to the player; this only recomputes when the player changes cell.
+  setNavTarget(player.position);
   for (const enemy of enemies) {
     const position = enemy.root.position;
     const dx = player.position.x - position.x;
@@ -106,7 +109,7 @@ export function updateEnemies(dt) {
     const type = ENEMY_TYPES[enemy.type];
     type.update(enemy, dt, { dx, dz, distance });
 
-    moveAvoidingWalls(position, enemy.knockback.x * dt, enemy.knockback.z * dt);
+    moveEnemy(enemy, enemy.knockback.x * dt, enemy.knockback.z * dt);
     enemy.knockback.multiplyScalar(Math.exp(-ENEMIES.KNOCKBACK_DECAY * dt));
     enemy.root.lookAt(player.position.x,
       position.y + (type.lookUpShare ? (player.position.y - position.y) * type.lookUpShare : 0),

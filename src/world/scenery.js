@@ -5,7 +5,7 @@
  * changes.
  */
 import { THREE } from '../lib/three.js';
-import { WORLD } from '../config.js';
+import { WORLD, BUNKER } from '../config.js';
 import { randomBetween } from '../util/math.js';
 import { scene } from '../render/stage.js';
 import { terrainHeight, isOpenLand } from './terrain.js';
@@ -36,6 +36,25 @@ export function buildRuins(random) {
   }
 }
 
+/** Ruins keep this far from the bunker's walls, and twice this from its doors. */
+const BUNKER_CLEARANCE = 5;
+
+/**
+ * True when a ruin box would touch the bunker or stand in front of a door,
+ * where it would block the way in.
+ */
+function isTooCloseToBunker(x0, x1, z0, z1) {
+  const half = BUNKER.HALF_SIZE;
+  const overlaps = (ax0, ax1, az0, az1) => x1 > ax0 && x0 < ax1 && z1 > az0 && z0 < az1;
+  const near = half + BUNKER_CLEARANCE;
+  if (overlaps(-near, near, -near, near)) return true;
+  const reach = half + BUNKER_CLEARANCE * 2;
+  const doorHalfWidth = BUNKER.CELL_SIZE * 2;
+  // A lane in front of each door: north, south, west, east.
+  return overlaps(-doorHalfWidth, doorHalfWidth, -reach, reach)
+    || overlaps(-reach, reach, -doorHalfWidth, doorHalfWidth);
+}
+
 /** One wall segment or pillar. The random() calls must stay in this order. */
 function buildRuinPiece(random, centerX, centerZ, baseHeight, stone, mossy) {
   const isWall = random() < 0.55;
@@ -47,11 +66,13 @@ function buildRuinPiece(random, centerX, centerZ, baseHeight, stone, mossy) {
   const sizeZ = runsAlongX ? thickness : length;
   const x = centerX + (random() - 0.5) * 14;
   const z = centerZ + (random() - 0.5) * 14;
+  const material = random() < 0.5 ? stone : mossy;
+  // Skipped only after every random() call above, so the rest of the world stays the same.
+  if (isTooCloseToBunker(x - sizeX / 2, x + sizeX / 2, z - sizeZ / 2, z + sizeZ / 2)) return;
   // Sink the base a little so pieces on slopes don't float.
   const bottom = Math.min(terrainHeight(x, z), baseHeight) - 0.6;
 
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sizeX, height + 0.6, sizeZ),
-    random() < 0.5 ? stone : mossy);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sizeX, height + 0.6, sizeZ), material);
   mesh.position.set(x, bottom + (height + 0.6) / 2, z);
   mesh.castShadow = mesh.receiveShadow = true;
   scene.add(mesh);
