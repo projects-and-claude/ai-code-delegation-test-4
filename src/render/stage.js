@@ -1,9 +1,9 @@
 /** The renderer, the scene and the player camera, kept sized to the window. */
 import { THREE } from '../lib/three.js';
-import { WORLD } from '../config.js';
+import { WORLD, RENDER } from '../config.js';
 
 export const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, RENDER.MAX_PIXEL_RATIO));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);

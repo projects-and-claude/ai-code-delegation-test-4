@@ -4,9 +4,10 @@
  * feels: treat reordering it as a gameplay change.
  */
 import { THREE } from './lib/three.js';
-import { WORLD, LOOK } from './config.js';
+import { WORLD, LOOK, RENDER } from './config.js';
 import { session } from './state.js';
 import { renderer, scene, camera } from './render/stage.js';
+import { shouldDrawFrame } from './render/framePacing.js';
 import { buildWorld } from './world/world.js';
 import { terrainHeight, updateWater } from './world/terrain.js';
 import { updateClouds } from './world/scenery.js';
@@ -82,6 +83,10 @@ function updateMenuCamera() {
 let lastFrameTime = performance.now();
 
 function frame(now) {
+  requestAnimationFrame(frame);
+  // Skipped refreshes do no work at all; the next frame's dt covers them.
+  if (!shouldDrawFrame(now, isPlaying() ? RENDER.MAX_FPS_PLAYING : RENDER.MAX_FPS_IDLE)) return;
+
   // Clamp so a background tab or a hitch never makes things jump far.
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
@@ -99,6 +104,5 @@ function frame(now) {
   updateClouds(dt);
   updateWater(session.clock);
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

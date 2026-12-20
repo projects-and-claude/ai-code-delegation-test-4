@@ -35,7 +35,7 @@ src/
   events.js         tiny publish/subscribe bus for cross-module events
   lib/three.js      the single place that touches the global THREE object
   util/             pure helpers with no game knowledge (math, random, dom)
-  render/           renderer, scene, camera
+  render/           renderer, scene, camera, frame pacing
   world/            everything static: terrain, bunker, scenery, sky, collision
   player/           player physics and the camera rig (bob, shake, recoil)
   weapons/          weapon data, gun models, firing, view-model animation
@@ -199,6 +199,10 @@ Rules for the layout:
   weapons → camera → view-model → enemies → projectiles → pickups → HUD →
   effects → render. Changing the order changes how the game feels. Treat a
   reorder as a gameplay change.
+- **The loop skips some screen refreshes to save battery** (`render/framePacing.js`):
+  - **How:** a skipped refresh does no work at all, and the next frame's `dt` covers the time it skipped.
+  - **What this means for new code:** never assume one frame per refresh. Keep everything `dt`-based.
+- **Don't rewrite DOM values every frame when they haven't changed.** Use the write-if-changed helpers in `ui/hud.js`.
 - **Use `setTimeout` only for cosmetic, fire-and-forget events** (hiding a
   muzzle flash, a delayed shell ejection). Anything that affects gameplay goes
   through `dt`-based timers.

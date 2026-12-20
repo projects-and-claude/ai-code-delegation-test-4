@@ -235,6 +235,19 @@ export const PICKUPS = {
   DROP_CHANCE: 0.2,
 };
 
+/** Rendering limits that trade a little sharpness or smoothness for battery life. */
+export const RENDER = {
+  /**
+   * Highest device pixel ratio to draw at. Phone screens are 2–3×, and each
+   * step up multiplies the pixels the GPU has to fill every frame.
+   */
+  MAX_PIXEL_RATIO: 1.5,
+  /** Frame cap during a run. 90–144 Hz screens would otherwise draw that often. */
+  MAX_FPS_PLAYING: 60,
+  /** Frame cap for the menu and game-over screens, where nothing needs to be quick. */
+  MAX_FPS_IDLE: 30,
+};
+
 export const RADAR = {
   /** World metres shown from the centre to the edge of the radar. */
   RANGE: 45,
