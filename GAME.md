@@ -42,7 +42,11 @@ Choose a system on the start menu. The choice and sliders are remembered and app
   - **Everyone chases you,** all the time.
   - **Nobody leaves the area it spawned in** (the bunker, or everything outside it). Enemies still head for you as if they could, so the ones on the other side wait and press at the doors.
   - **New route-finding** (checkbox, on by default): enemies use the nav grid. Unticked, they use the first version's door waypoints and wall sliding, and get stuck in the old ways.
-- **New drone heights** (checkbox, every mode, on by default): outside, drones fly level at about 10 m, with a smooth climb from the doors. Unticked, they hug the ground 4.5 m up and bob more, as in the first version.
+- **Drone height** (switch, every mode):
+  - **NEW** (default): outside, drones fly level at about 10 m, with a smooth climb from the doors.
+  - **OLD:** they hug the ground 4.5 m up and bob more, as in the first version.
+  - **LOW:** they fly 2.3 m above the ground everywhere, as low as in the bunker.
+- **Charge in the bunker** (checkbox, every mode, on by default): while you and an enemy are both in the bunker, it comes straight at you, sliding along walls. Always on in wave 1.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight

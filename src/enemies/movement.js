@@ -4,6 +4,7 @@
  * between chasing the player and patrolling (see the ENEMY_AI notes in config.js).
  */
 import { ENEMIES, ENEMY_AI, WORLD } from '../config.js';
+import { isInsideBunker } from '../world/bunkerLayout.js';
 import { session } from '../state.js';
 import { settings } from '../settings.js';
 import { pushOutOfColliders } from '../world/collision.js';
@@ -88,8 +89,20 @@ function layerOf(enemy) {
 export const routeLayerOf = (enemy) => layerOf(enemy);
 
 /** The point `enemy` should head for next on its way to the player. */
+/**
+ * True when `enemy` charges straight at the player: both are in the bunker
+ * and "Charge in the bunker" is ticked (always in wave 1). Walls still stop
+ * it; it slides along them.
+ */
+export function shouldCharge(enemy) {
+  if (!settings.chargeIndoors && session.wave !== 1) return false;
+  const position = enemy.root.position;
+  return isInsideBunker(player.position.x, player.position.z, 1) && isInsideBunker(position.x, position.z, 1);
+}
+
 export function routeToPlayer(enemy) {
   const position = enemy.root.position;
+  if (shouldCharge(enemy)) return { x: player.position.x, z: player.position.z };
   if (usesLegacyRouting()) return routeThroughDoors(position, player.position);
   return nextStep(position, layerOf(enemy));
 }
@@ -118,7 +131,7 @@ function isAllowedToChase(enemy) {
  *   'patrol' wander its domain and leave the player alone.
  */
 export function chooseIntent(enemy) {
-  if (isOldMode() || isAllowedToChase(enemy)) {
+  if (isOldMode() || shouldCharge(enemy) || isAllowedToChase(enemy)) {
     enemy.alertUntil = session.clock + ENEMY_AI.GIVE_UP_SECONDS;
     return 'chase';
   }
