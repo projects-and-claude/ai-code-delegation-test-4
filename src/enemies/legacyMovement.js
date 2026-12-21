@@ -1,8 +1,8 @@
 /**
- * The enemy movement from before the nav grid, kept only for OLD mode with
- * "New route-finding" unticked. Copied from the old branch with one change:
- * enemies can't cross into the other domain (the bunker, or everything
- * outside it), so they press at the boundary as they used to.
+ * The enemy movement from before the nav grid, used by chasing enemies when
+ * "New route-finding" is off (and always in wave 1). Copied from the old
+ * branch with one change: an enemy locked to a domain (a guard, or anyone in
+ * OLD mode) can't cross into the other one, so it presses at the boundary.
  * Don't build new behaviour on this; use movement.js.
  */
 import { BUNKER, WORLD } from '../config.js';
@@ -49,13 +49,12 @@ export function routeThroughDoors(from, goal) {
 
 /**
  * Moves an enemy by (dx, dz), one axis at a time so it slides along bunker
- * walls, and never into a domain other than its home one.
+ * walls, and never out of `lockedDomain` ('inside' or 'outside'; null: anywhere).
  */
-export function moveAvoidingWalls(enemy, dx, dz) {
+export function moveAvoidingWalls(enemy, dx, dz, lockedDomain) {
   const position = enemy.root.position;
-  const home = enemy.homeDomain;
   const radius = 0.8;
-  const canEnter = (x, z) => domainOf(x, z) === home;
+  const canEnter = (x, z) => !lockedDomain || domainOf(x, z) === lockedDomain;
   if (!isBunkerWall(position.x + dx + Math.sign(dx) * radius, position.z)
     && canEnter(position.x + dx, position.z)) position.x += dx;
   if (!isBunkerWall(position.x, position.z + dz + Math.sign(dz) * radius)

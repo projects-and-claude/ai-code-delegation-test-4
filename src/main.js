@@ -29,6 +29,7 @@ import { updateHud } from './ui/hud.js';
 import { onPlayPressed } from './ui/overlay.js';
 import { enableLandscapeFullscreen } from './ui/fullscreen.js';
 import { setUpEnemySettings } from './ui/enemySettings.js';
+import { setUpSettingsScreen } from './ui/settingsScreen.js';
 import { startRun } from './game.js';
 
 buildWorld();
@@ -46,6 +47,7 @@ bindKeyboardActions(actions);
 onPlayPressed(startRun);
 enableLandscapeFullscreen();
 setUpEnemySettings();
+setUpSettingsScreen();
 
 // ---- frame steps ----
 

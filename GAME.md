@@ -21,7 +21,7 @@ Hold the phone sideways and tap: the game switches to fullscreen and locks to la
 | Computer | WASD to move, mouse to aim, hold click to fire, Space to jump, Shift to sprint, Q to swap, R to reload |
 
 ## The map
-- **Bunker** (64 × 64 m, centre of the map): the corridors and rooms from the first FPS version, now with a roof, warm ceiling lamps and a door in the middle of each side. You start inside.
+- **Bunker** (64 × 64 m, centre of the map): the corridors and rooms from the first FPS version, now with a roof, warm ceiling lamps and a door in the middle of each side. You start inside, at a random spot by an outer wall, away from the doors.
 - **Outside:** a ring of hills, lakes, forest, rocks and 7 groups of stone ruins, with mountains around the edge. It's much smaller than before, so fights stay at a range where you can aim.
 - Enemies spawn both inside and outside and find their way to you through the corridors and doors. Walkers go around trees, rocks and ruins; drones fly over them but never through the bunker. Walls block their shots and yours.
 - Ruins never stand against the bunker or in front of its doors.
@@ -32,7 +32,7 @@ Choose a system on the start menu. The choice and sliders are remembered and app
   - **Hunters** chase you anywhere.
   - **Inside guards** chase you only while you're in the bunker; **outside guards** only while you're outside.
   - **When you leave a guard's domain:** the guard keeps attacking for about 4 seconds, then gives up and patrols its own area, away from the doors.
-  - **Sliders:** set the mix (default one third each). Wave 1 is always all inside guards.
+  - **Sliders:** set the mix (default one third each). Wave 1 has no outside guards.
 - **Attack slots:**
   - **Who chases:** only the closest few enemies, by route, chase and attack. The slider sets how many (1–15, default 4).
   - **Everyone else:** patrols where they are.
@@ -41,12 +41,11 @@ Choose a system on the start menu. The choice and sliders are remembered and app
 - **Old:** the behaviour of the first version. No sliders.
   - **Everyone chases you,** all the time.
   - **Nobody leaves the area it spawned in** (the bunker, or everything outside it). Enemies still head for you as if they could, so the ones on the other side wait and press at the doors.
-  - **New route-finding** (checkbox, on by default): enemies use the nav grid. Unticked, they use the first version's door waypoints and wall sliding, and get stuck in the old ways.
-- **Drone height** (switch, every mode):
-  - **NEW** (default): outside, drones fly level at about 10 m, with a smooth climb from the doors.
-  - **OLD:** they hug the ground 4.5 m up and bob more, as in the first version.
-  - **LOW:** they fly 2.3 m above the ground everywhere, as low as in the bunker.
-- **Charge in the bunker** (checkbox, every mode, on by default): while you and an enemy are both in the bunker, it comes straight at you, sliding along walls. Always on in wave 1.
+- **SETTINGS** (the small button above PLAY) opens a screen with the options for every mode. BACK returns to the menu.
+  - **Drone height:** **LOW** (default): drones fly 2.3 m above the ground everywhere, as low as in the bunker. **OLD:** outside they hug the ground 4.5 m up and bob more, as in the first version.
+  - **Charge in the bunker** (off by default): while you and an enemy are both in the bunker, it comes straight at you, sliding along walls.
+  - **New route-finding** (off by default): chasing enemies use the nav grid. Off, they use the first version's door waypoints and wall sliding, and get stuck in the old ways. Guards (and everyone in OLD mode) still can't leave their area.
+- **Wave 1 always:** spawns everyone inside the bunker, with only hunters and inside guards (in the sliders' ratio); charges in the bunker; uses the old route-finding.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight

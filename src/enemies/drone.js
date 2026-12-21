@@ -4,7 +4,7 @@
  */
 import { THREE } from '../lib/three.js';
 import { ENEMIES, ENEMY_AI, WORLD, BUNKER } from '../config.js';
-import { clamp, randomBetween } from '../util/math.js';
+import { randomBetween } from '../util/math.js';
 import { steel, enemyEye } from '../render/materials.js';
 import { terrainHeight } from '../world/terrain.js';
 import { isInsideBunker, hasLineOfSight } from '../world/bunkerLayout.js';
@@ -60,25 +60,10 @@ function lowHeight(x, z) {
 
 /** Starting height for a drone spawned at (x, z). */
 export function droneSpawnHeight(x, z) {
-  if (settings.droneHeights === 'low') return lowHeight(x, z);
   if (settings.droneHeights === 'old') {
     return isInsideBunker(x, z, 6) ? STATS.hoverIndoors : terrainHeight(x, z) + 5;
   }
-  return flightHeight(x, z);
-}
-
-/**
- * Where a drone flies at (x, z), without the bob. Indoors and in doorways:
- * low, under the roof. Outdoors: one fixed height, rising only over hills
- * taller than it. In between, a smooth S-curve, so crossing the boundary
- * looks like a climb or a descent rather than a jump.
- */
-function flightHeight(x, z) {
-  const outdoors = Math.max(STATS.cruiseHeight,
-    Math.max(terrainHeight(x, z), WORLD.WATER_LEVEL) + STATS.groundClearance);
-  const metresOutside = Math.max(Math.abs(x), Math.abs(z)) - BUNKER.HALF_SIZE;
-  const t = clamp((metresOutside - STATS.transitionStart) / STATS.transitionLength, 0, 1);
-  return STATS.hoverIndoors + (outdoors - STATS.hoverIndoors) * t * t * (3 - 2 * t);
+  return lowHeight(x, z);
 }
 
 /** Circling points closer than this to the bunker are moved out, so drones circling you outside don't dive in and out of it. */
@@ -122,14 +107,13 @@ function chooseGoal(drone, position, distance, canSee) {
 }
 
 function hoverHeight(drone, position) {
-  if (settings.droneHeights === 'low') return lowHeight(position.x, position.z) + Math.sin(drone.age * 2) * 0.3;
   if (settings.droneHeights === 'old') {
     // The old heights: low near the bunker, a set height above the ground elsewhere.
     if (isInsideBunker(position.x, position.z, 6)) return STATS.hoverIndoors + Math.sin(drone.age * 2) * 0.3;
     return Math.max(terrainHeight(position.x, position.z), WORLD.WATER_LEVEL)
       + STATS.hoverOutdoors + Math.sin(drone.age * 2) * 1.2;
   }
-  return flightHeight(position.x, position.z) + Math.sin(drone.age * 2) * STATS.hoverBob;
+  return lowHeight(position.x, position.z) + Math.sin(drone.age * 2) * STATS.hoverBob;
 }
 
 function shootAtPlayer(drone, position, distance) {

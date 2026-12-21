@@ -5,7 +5,7 @@
 import { THREE } from '../lib/three.js';
 import { PLAYER, STICKS, WORLD } from '../config.js';
 import { terrainHeight } from '../world/terrain.js';
-import { START_POSITION } from '../world/bunkerLayout.js';
+import { randomStartPosition } from '../world/bunkerLayout.js';
 import { groundHeightAt, pushOutOfColliders } from '../world/collision.js';
 import { applyLandingImpact } from './cameraFx.js';
 
@@ -31,11 +31,12 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 /** Puts the player at the start of a new run. */
 export function resetPlayer() {
-  player.position.set(START_POSITION[0],
-    terrainHeight(...START_POSITION) + PLAYER.EYE_HEIGHT, START_POSITION[1]);
+  const [x, z] = randomStartPosition();
+  player.position.set(x, terrainHeight(x, z) + PLAYER.EYE_HEIGHT, z);
   player.velocity.set(0, 0, 0);
   player.verticalSpeed = 0;
-  player.yaw = 0;
+  // Face the middle of the bunker, not the wall behind you.
+  player.yaw = Math.atan2(x, z);
   player.pitch = PLAYER.START_PITCH;
   player.health = PLAYER.MAX_HEALTH;
 }

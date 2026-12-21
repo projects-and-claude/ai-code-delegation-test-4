@@ -215,7 +215,7 @@ canvas {
 
 /* ---------- Menu / game over ---------- */
 
-#menu {
+.menu-screen {
   position: fixed;
   inset: 0;
   display: flex;
@@ -228,20 +228,20 @@ canvas {
   padding: 24px;
 }
 
-#menu h1 {
+.menu-screen h1 {
   margin: 0;
   font-size: 44px;
   color: #ffcf4d;
 }
 
-#menu p {
+.menu-screen p {
   margin: 0;
   max-width: 380px;
   line-height: 1.45;
   opacity: 0.9;
 }
 
-#menu button {
+.menu-screen button {
   margin-top: 8px;
   font-size: 20px;
   font-weight: 800;
@@ -268,7 +268,7 @@ canvas {
   overflow: hidden;
 }
 
-#menu .mode-switch button {
+.menu-screen .mode-switch button {
   margin: 0;
   padding: 6px 12px;
   font-size: 12px;
@@ -277,12 +277,12 @@ canvas {
   color: #ffcf4d;
 }
 
-#menu .small-switch button {
+.menu-screen .small-switch button {
   padding: 3px 10px;
   font-size: 11px;
 }
 
-#menu .mode-switch button.active {
+.menu-screen .mode-switch button.active {
   background: #ffcf4d;
   color: #111;
 }
@@ -319,7 +319,7 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
-#menu button.small {
+.menu-screen button.small {
   margin: 0;
   padding: 4px 12px;
   font-size: 12px;
@@ -327,25 +327,60 @@ canvas {
 
 /* Phones held sideways are short: tighten the menu so it all fits. */
 @media (max-height: 460px) {
-  #menu {
+  .menu-screen {
     gap: 8px;
     padding: 10px 24px;
     overflow-y: auto;
     justify-content: safe center;
   }
 
-  #menu h1 {
+  .menu-screen h1 {
     font-size: 28px;
   }
 
-  #menu p {
+  .menu-screen p {
     max-width: 640px;
     font-size: 12px;
     line-height: 1.35;
   }
 
-  #menu #play-button {
+  .menu-screen #play-button {
     margin-top: 2px;
     padding: 10px 40px;
   }
+}
+
+/* ---------- Settings screen (same look as the menu) ---------- */
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 280px;
+  font-size: 15px;
+}
+
+.setting-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.setting-line input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #ffcf4d;
+}
+
+.menu-screen p.settings-note {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.menu-screen button#settings-button {
+  margin-top: 4px;
+  padding: 6px 22px;
+  font-size: 14px;
 }

@@ -27,8 +27,36 @@ export function isBunkerWall(x, z) {
 /** True when the layout cell at (column, row) is open floor. */
 export const isOpenCell = (column, row) => LAYOUT[row][column] === '.';
 
-/** Where a new run starts: an open spot near the middle of the bunker. */
+/**
+ * An open spot near the middle of the bunker. Runs no longer start here, but
+ * scenery keeps ruins away from it, so the world looks as it always has.
+ */
 export const START_POSITION = [cellCenter(7) + 2, cellCenter(8)];
+
+/** Start spots stay at least this far from every door's centre. */
+const START_DOOR_CLEARANCE = 10;
+
+/**
+ * Where a run can start: open cells right next to the bunker's outer walls,
+ * away from the doors. One is picked at random for each run.
+ */
+export const START_POSITIONS = (() => {
+  const last = LAYOUT.length - 1;
+  const doors = [[0, -HALF], [0, HALF], [-HALF, 0], [HALF, 0]];
+  const spots = [];
+  for (let row = 1; row < last; row++) {
+    for (let column = 1; column < last; column++) {
+      const isEdge = row === 1 || row === last - 1 || column === 1 || column === last - 1;
+      if (!isEdge || !isOpenCell(column, row)) continue;
+      const x = cellCenter(column);
+      const z = cellCenter(row);
+      if (doors.every(([dx, dz]) => Math.hypot(x - dx, z - dz) >= START_DOOR_CLEARANCE)) spots.push([x, z]);
+    }
+  }
+  return spots;
+})();
+
+export const randomStartPosition = () => START_POSITIONS[Math.floor(Math.random() * START_POSITIONS.length)];
 
 /** True when no bunker wall lies on the straight line from a to b (x/z only). */
 export function hasLineOfSight(a, b) {

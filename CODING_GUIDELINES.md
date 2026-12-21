@@ -31,7 +31,7 @@ css/style.css       all styling
 src/
   main.js           entry point: wires modules together, runs the frame loop
   config.js         every tunable number (speeds, damage, timings, sizes)
-  settings.js       options chosen on the start menu, saved in localStorage
+  settings.js       options chosen on the start menu and SETTINGS screen, saved in localStorage
   state.js          the small shared session state (mode, score, wave, clock)
   events.js         tiny publish/subscribe bus for cross-module events
   lib/three.js      the single place that touches the global THREE object
@@ -89,7 +89,7 @@ Rules for the layout:
   - **Attack slots** (`attackSlots.js`): slots go to the enemies nearest by route.
   - **Patrolling** is in `patrol.js`.
   - **Charging** (`shouldCharge`): with both in the bunker, `chooseIntent` returns 'chase' and `routeToPlayer` returns the player's position.
-  - **OLD mode** keeps each enemy in its spawn domain inside `moveEnemy`. `legacyMovement.js` holds the first version's door waypoints and wall sliding, only for OLD mode with "New route-finding" unticked: don't build new behaviour on it.
+  - **OLD mode** keeps each enemy in its spawn domain inside `moveEnemy`. `legacyMovement.js` holds the first version's door waypoints and wall sliding, used while chasing when "New route-finding" is off and always in wave 1 (`usesLegacyRouting`): don't build new behaviour on it.
   - **Menu options** live in `src/settings.js`.
 
 ## 4. State

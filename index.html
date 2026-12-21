@@ -23,7 +23,7 @@
   <div id="jump-button" class="button">JUMP</div>
 </div>
 
-<div id="menu">
+<div id="menu" class="menu-screen">
   <h1 id="menu-title">WILDLANDS SWEEP</h1>
   <p id="menu-message">Clear the bunker and the hills around it. The left stick moves you (push it all the way forward to sprint). The red stick on the right also moves you, and fires the whole time it's held. Drag anywhere else to look. SWAP switches rifle and shotgun. Turn your phone sideways.</p>
   <div id="enemy-settings">
@@ -42,20 +42,26 @@
     <div class="setting-row" data-panel="slots">
       <label>Chasers at once <input type="range" min="1" max="15" step="1" id="chasers"><output></output></label>
     </div>
-    <div class="setting-row" data-panel="old">
-      <label><input type="checkbox" id="new-routing"> New route-finding</label>
-    </div>
-    <div class="setting-row">
+  </div>
+  <button type="button" id="settings-button" class="small">SETTINGS</button>
+  <button id="play-button">PLAY</button>
+</div>
+
+<div id="settings-screen" class="menu-screen hidden">
+  <h1>SETTINGS</h1>
+  <div class="settings-list">
+    <div class="setting-line">
       <span>Drone height</span>
       <div class="mode-switch small-switch" role="radiogroup" aria-label="Drone height">
-        <button type="button" data-height="new">NEW</button>
         <button type="button" data-height="old">OLD</button>
         <button type="button" data-height="low">LOW</button>
       </div>
-      <label><input type="checkbox" id="charge-indoors"> Charge in the bunker</label>
     </div>
+    <label class="setting-line"><span>Charge in the bunker</span><input type="checkbox" id="charge-indoors"></label>
+    <label class="setting-line"><span>New route-finding</span><input type="checkbox" id="new-routing"></label>
   </div>
-  <button id="play-button">PLAY</button>
+  <p class="settings-note">Wave 1 always charges and uses the old route-finding.</p>
+  <button type="button" id="settings-back">BACK</button>
 </div>
 
 <!-- three.js r128 (MIT, see vendor/three/LICENSE), bundled so the game needs no

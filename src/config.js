@@ -189,16 +189,10 @@ export const ENEMIES = {
     orbitMax: 16,
     orbitTurnRate: 0.45,
     hoverIndoors: 2.3,
-    hoverOutdoors: 4.5, // above the ground, only with "New drone heights" unticked
-    /** Fixed outdoor flight height (the bunker's floor is at 0). */
-    cruiseHeight: 10,
-    /** Over hills taller than the cruise height, stay at least this high above the ground. */
-    groundClearance: 3,
-    /** Up-and-down hover, in metres either way. */
+    /** Height above the ground outdoors with the OLD drone height setting. */
+    hoverOutdoors: 4.5,
+    /** Up-and-down hover with the LOW setting, in metres either way. */
     hoverBob: 0.3,
-    /** Metres outside the bunker walls where the height starts blending from indoor to outdoor, and over how long. */
-    transitionStart: 2,
-    transitionLength: 14,
     shootRange: 45,
     firstShotMin: 1.5,
     firstShotMax: 3,
@@ -245,19 +239,20 @@ export const NAV = {
 };
 
 /**
- * Who chases the player. Two systems, chosen on the start menu:
+ * Who chases the player. Four modes, chosen on the start menu:
  *   roles: hunters chase anywhere; inside and outside guards chase only in
  *          their own domain (the bunker, or everything outside it) and
  *          patrol it otherwise.
  *   slots: only the CHASERS enemies closest to the player chase; the rest patrol.
  *   both:  roles decide who may chase, then only the closest CHASERS of those do.
+ *   old:   everyone chases; nobody leaves the domain it spawned in.
+ * Wave 1 always spawns in the bunker, with hunters and inside guards only,
+ * charging and with the old route-finding (see game.js and movement.js).
  */
 export const ENEMY_AI = {
   DEFAULT_MODE: 'roles',
   /** Relative shares of each role, from wave 2 on. */
   DEFAULT_MIX: { hunter: 1, inside: 1, outside: 1 },
-  /** Wave 1 is all this role (the run starts in the bunker). */
-  FIRST_WAVE_ROLE: 'inside',
   DEFAULT_CHASERS: 4,
   MAX_CHASERS: 15,
   /** A chaser must be this many grid steps closer to take another's slot. */

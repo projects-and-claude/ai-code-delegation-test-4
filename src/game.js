@@ -2,7 +2,7 @@
  * The rules of a run: starting, waves, scoring, the player taking damage,
  * and game over.
  */
-import { WAVES, ENEMY_AI } from './config.js';
+import { WAVES } from './config.js';
 import { settings } from './settings.js';
 import { session } from './state.js';
 import { on } from './events.js';
@@ -42,10 +42,18 @@ export function startRun() {
   startNextWave();
 }
 
-/** Each enemy's role for this wave; all null in attack-slots-only and OLD modes (see config.js ENEMY_AI). */
+/**
+ * Each enemy's role for this wave; all null in attack-slots-only and OLD
+ * modes (see config.js ENEMY_AI). Wave 1 has no outside guards: hunters and
+ * inside guards in the sliders' ratio, or all inside guards if both are 0.
+ */
 function rolesForWave(wave, count) {
   if (settings.mode === 'slots' || settings.mode === 'old') return Array(count).fill(null);
-  if (wave === 1) return Array(count).fill(ENEMY_AI.FIRST_WAVE_ROLE);
+  if (wave === 1) {
+    const mix = { ...settings.mix, outside: 0 };
+    if (mix.hunter + mix.inside <= 0) mix.inside = 1;
+    return assignRoles(count, mix);
+  }
   return assignRoles(count, settings.mix);
 }
 

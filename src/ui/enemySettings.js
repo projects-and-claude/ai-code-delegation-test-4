@@ -1,7 +1,7 @@
 /**
  * The menu's enemy settings: the switch between the roles, attack slots,
- * both and OLD systems, the role mix sliders, the chasers slider and the
- * route-finding and charge checkboxes and the drone height switch. Changes are saved at
+ * both and OLD systems, the role mix sliders and the chasers slider. The
+ * options for every mode are on the SETTINGS screen (settingsScreen.js). Changes are saved at
  * once and apply from the next PLAY.
  */
 import { settings, saveSettings, resetMix } from '../settings.js';
@@ -12,9 +12,7 @@ const modeButtons = [...container.querySelectorAll('[data-mode]')];
 const panels = [...container.querySelectorAll('[data-panel]')];
 const mixSliders = [...container.querySelectorAll('[data-mix]')];
 const chasersSlider = byId('chasers');
-/** Checkbox id → the settings flag it controls. */
-const CHECKBOXES = { 'new-routing': 'newRouting', 'charge-indoors': 'chargeIndoors' };
-const heightButtons = [...container.querySelectorAll('[data-height]')];
+
 
 /** Shows each role's share of the total as a percentage next to its slider. */
 function showMixShares() {
@@ -31,19 +29,12 @@ function showAll() {
     button.classList.toggle('active', isActive);
     button.setAttribute('aria-checked', String(isActive));
   }
-  for (const button of heightButtons) {
-    const isActive = button.dataset.height === settings.droneHeights;
-    button.classList.toggle('active', isActive);
-    button.setAttribute('aria-checked', String(isActive));
-  }
   for (const panel of panels) {
-    const isShown = panel.dataset.panel === settings.mode
-      || (settings.mode === 'both' && panel.dataset.panel !== 'old');
+    const isShown = settings.mode === 'both' || panel.dataset.panel === settings.mode;
     panel.style.display = isShown ? '' : 'none';
   }
   for (const slider of mixSliders) slider.value = settings.mix[slider.dataset.mix];
   chasersSlider.value = settings.chasers;
-  for (const [id, flag] of Object.entries(CHECKBOXES)) byId(id).checked = settings[flag];
   chasersSlider.nextElementSibling.textContent = settings.chasers;
   showMixShares();
 }
@@ -52,13 +43,6 @@ export function setUpEnemySettings() {
   for (const button of modeButtons) {
     button.addEventListener('click', () => {
       settings.mode = button.dataset.mode;
-      saveSettings();
-      showAll();
-    });
-  }
-  for (const button of heightButtons) {
-    button.addEventListener('click', () => {
-      settings.droneHeights = button.dataset.height;
       saveSettings();
       showAll();
     });
@@ -75,12 +59,6 @@ export function setUpEnemySettings() {
     chasersSlider.nextElementSibling.textContent = settings.chasers;
     saveSettings();
   });
-  for (const [id, flag] of Object.entries(CHECKBOXES)) {
-    byId(id).addEventListener('change', (event) => {
-      settings[flag] = event.target.checked;
-      saveSettings();
-    });
-  }
   byId('mix-reset').addEventListener('click', () => {
     resetMix();
     saveSettings();

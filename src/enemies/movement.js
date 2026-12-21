@@ -29,8 +29,12 @@ const DRONE_UNDERSIDE = 0.5;
 /** True in OLD mode: everyone chases, nobody leaves the domain it spawned in. */
 export const isOldMode = () => settings.mode === 'old';
 
-/** True when OLD mode uses the old door waypoints instead of the nav grid. */
-export const usesLegacyRouting = () => isOldMode() && !settings.newRouting;
+/**
+ * True when chasing enemies use the first version's door waypoints and wall
+ * sliding instead of the nav grid: "New route-finding" unticked, and always
+ * in wave 1.
+ */
+export const usesLegacyRouting = () => !settings.newRouting || session.wave === 1;
 
 /** OLD mode: the domain `enemy` spawned in (set on first use). */
 function homeDomainOf(enemy) {
@@ -44,12 +48,12 @@ function homeDomainOf(enemy) {
  */
 export function moveEnemy(enemy, dx, dz) {
   const position = enemy.root.position;
+  if (enemy.intent === 'chase' && usesLegacyRouting()) {
+    moveAvoidingWalls(enemy, dx, dz, lockedDomainOf(enemy));
+    return;
+  }
   if (isOldMode()) {
     const home = homeDomainOf(enemy);
-    if (usesLegacyRouting()) {
-      moveAvoidingWalls(enemy, dx, dz);
-      return;
-    }
     const startX = position.x;
     const startZ = position.z;
     moveFreely(enemy, dx, dz);
@@ -73,6 +77,12 @@ function moveFreely(enemy, dx, dz) {
 /** True for a guard (an enemy that must stay in one domain). */
 const isGuard = (enemy) => enemy.role === 'inside' || enemy.role === 'outside';
 
+/** The domain `enemy` may not leave (null: it can go anywhere). */
+function lockedDomainOf(enemy) {
+  if (isOldMode()) return homeDomainOf(enemy);
+  return isGuard(enemy) ? enemy.role : null;
+}
+
 /** The nav layer `enemy` routes on: guards can't leave their domain. */
 function layerOf(enemy) {
   const base = KINDS[enemy.type].layer;
@@ -88,7 +98,6 @@ function layerOf(enemy) {
 /** The nav layer `enemy` routes on (exported for ranking attack slots). */
 export const routeLayerOf = (enemy) => layerOf(enemy);
 
-/** The point `enemy` should head for next on its way to the player. */
 /**
  * True when `enemy` charges straight at the player: both are in the bunker
  * and "Charge in the bunker" is ticked (always in wave 1). Walls still stop
@@ -100,6 +109,7 @@ export function shouldCharge(enemy) {
   return isInsideBunker(player.position.x, player.position.z, 1) && isInsideBunker(position.x, position.z, 1);
 }
 
+/** The point `enemy` should head for next on its way to the player. */
 export function routeToPlayer(enemy) {
   const position = enemy.root.position;
   if (shouldCharge(enemy)) return { x: player.position.x, z: player.position.z };
@@ -133,9 +143,12 @@ function isAllowedToChase(enemy) {
 export function chooseIntent(enemy) {
   if (isOldMode() || shouldCharge(enemy) || isAllowedToChase(enemy)) {
     enemy.alertUntil = session.clock + ENEMY_AI.GIVE_UP_SECONDS;
-    return 'chase';
+    enemy.intent = 'chase';
+  } else {
+    enemy.intent = session.clock < (enemy.alertUntil ?? -Infinity) ? 'hold' : 'patrol';
   }
-  return session.clock < (enemy.alertUntil ?? -Infinity) ? 'hold' : 'patrol';
+  // Remembered so moveEnemy knows whether the old chase movement applies.
+  return enemy.intent;
 }
 
 /** The domain `enemy` patrols: its own for guards, otherwise wherever it is now. */
