@@ -88,6 +88,7 @@ Rules for the layout:
   - **Roles** (`roles.js`): guards route on domain-limited nav layers such as `ground-inside`.
   - **Attack slots** (`attackSlots.js`): slots go to the enemies nearest by route.
   - **Patrolling** is in `patrol.js`.
+  - **Charging** (`shouldCharge`): with both in the bunker, `chooseIntent` returns 'chase' and `routeToPlayer` returns the player's position.
   - **OLD mode** keeps each enemy in its spawn domain inside `moveEnemy`. `legacyMovement.js` holds the first version's door waypoints and wall sliding, only for OLD mode with "New route-finding" unticked: don't build new behaviour on it.
   - **Menu options** live in `src/settings.js`.
 

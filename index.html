@@ -46,7 +46,13 @@
       <label><input type="checkbox" id="new-routing"> New route-finding</label>
     </div>
     <div class="setting-row">
-      <label><input type="checkbox" id="new-drone-heights"> New drone heights</label>
+      <span>Drone height</span>
+      <div class="mode-switch small-switch" role="radiogroup" aria-label="Drone height">
+        <button type="button" data-height="new">NEW</button>
+        <button type="button" data-height="old">OLD</button>
+        <button type="button" data-height="low">LOW</button>
+      </div>
+      <label><input type="checkbox" id="charge-indoors"> Charge in the bunker</label>
     </div>
   </div>
   <button id="play-button">PLAY</button>

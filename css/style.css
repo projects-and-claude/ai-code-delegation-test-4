@@ -277,6 +277,11 @@ canvas {
   color: #ffcf4d;
 }
 
+#menu .small-switch button {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
 #menu .mode-switch button.active {
   background: #ffcf4d;
   color: #111;

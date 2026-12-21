@@ -8,7 +8,7 @@ const STORAGE_KEY = 'wildlands.enemySettings';
 
 function defaults() {
   return { mode: ENEMY_AI.DEFAULT_MODE, mix: { ...ENEMY_AI.DEFAULT_MIX }, chasers: ENEMY_AI.DEFAULT_CHASERS,
-    newDroneHeights: true, newRouting: true };
+    droneHeights: 'new', newRouting: true, chargeIndoors: true };
 }
 
 function load() {
@@ -19,7 +19,9 @@ function load() {
     for (const role of Object.keys(result.mix)) {
       if (Number.isFinite(saved.mix?.[role])) result.mix[role] = saved.mix[role];
     }
-    if (typeof saved.newDroneHeights === 'boolean') result.newDroneHeights = saved.newDroneHeights;
+    if (['new', 'old', 'low'].includes(saved.droneHeights)) result.droneHeights = saved.droneHeights;
+    else if (saved.newDroneHeights === false) result.droneHeights = 'old';
+    if (typeof saved.chargeIndoors === 'boolean') result.chargeIndoors = saved.chargeIndoors;
     if (typeof saved.newRouting === 'boolean') result.newRouting = saved.newRouting;
     if (Number.isFinite(saved.chasers)) result.chasers = saved.chasers;
   } catch (error) {
@@ -30,7 +32,9 @@ function load() {
 
 /**
  * mode: 'roles' | 'slots' | 'both' | 'old'; mix: role → weight; chasers:
- * attack slots; newDroneHeights: level flight outside (else the old heights);
+ * attack slots; droneHeights: 'new' (level flight outside), 'old' (ground + 4.5 m)
+ * or 'low' (ground + 2.3 m, as indoors); chargeIndoors: enemies charge
+ * straight at you when both are in the bunker (always on in wave 1);
  * newRouting: OLD mode only, nav grid (else the old door waypoints).
  */
 export const settings = load();
