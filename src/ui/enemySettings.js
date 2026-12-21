@@ -1,6 +1,7 @@
 /**
- * The menu's enemy settings: the switch between the roles, attack slots and
- * both systems, the role mix sliders and the chasers slider. Changes are saved at
+ * The menu's enemy settings: the switch between the roles, attack slots,
+ * both and OLD systems, the role mix sliders, the chasers slider and the
+ * route-finding and drone-height checkboxes. Changes are saved at
  * once and apply from the next PLAY.
  */
 import { settings, saveSettings, resetMix } from '../settings.js';
@@ -11,6 +12,8 @@ const modeButtons = [...container.querySelectorAll('[data-mode]')];
 const panels = [...container.querySelectorAll('[data-panel]')];
 const mixSliders = [...container.querySelectorAll('[data-mix]')];
 const chasersSlider = byId('chasers');
+/** Checkbox id → the settings flag it controls. */
+const CHECKBOXES = { 'new-routing': 'newRouting', 'new-drone-heights': 'newDroneHeights' };
 
 /** Shows each role's share of the total as a percentage next to its slider. */
 function showMixShares() {
@@ -28,11 +31,13 @@ function showAll() {
     button.setAttribute('aria-checked', String(isActive));
   }
   for (const panel of panels) {
-    const isShown = settings.mode === 'both' || panel.dataset.panel === settings.mode;
+    const isShown = panel.dataset.panel === settings.mode
+      || (settings.mode === 'both' && panel.dataset.panel !== 'old');
     panel.style.display = isShown ? '' : 'none';
   }
   for (const slider of mixSliders) slider.value = settings.mix[slider.dataset.mix];
   chasersSlider.value = settings.chasers;
+  for (const [id, flag] of Object.entries(CHECKBOXES)) byId(id).checked = settings[flag];
   chasersSlider.nextElementSibling.textContent = settings.chasers;
   showMixShares();
 }
@@ -57,6 +62,12 @@ export function setUpEnemySettings() {
     chasersSlider.nextElementSibling.textContent = settings.chasers;
     saveSettings();
   });
+  for (const [id, flag] of Object.entries(CHECKBOXES)) {
+    byId(id).addEventListener('change', (event) => {
+      settings[flag] = event.target.checked;
+      saveSettings();
+    });
+  }
   byId('mix-reset').addEventListener('click', () => {
     resetMix();
     saveSettings();

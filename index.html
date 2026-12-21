@@ -31,6 +31,7 @@
       <button type="button" data-mode="roles">ROLES</button>
       <button type="button" data-mode="slots">ATTACK SLOTS</button>
       <button type="button" data-mode="both">BOTH</button>
+      <button type="button" data-mode="old">OLD</button>
     </div>
     <div class="setting-row" data-panel="roles">
       <label>Hunters <input type="range" min="0" max="10" step="1" data-mix="hunter"><output></output></label>
@@ -40,6 +41,12 @@
     </div>
     <div class="setting-row" data-panel="slots">
       <label>Chasers at once <input type="range" min="1" max="15" step="1" id="chasers"><output></output></label>
+    </div>
+    <div class="setting-row" data-panel="old">
+      <label><input type="checkbox" id="new-routing"> New route-finding</label>
+    </div>
+    <div class="setting-row">
+      <label><input type="checkbox" id="new-drone-heights"> New drone heights</label>
     </div>
   </div>
   <button id="play-button">PLAY</button>
