@@ -270,7 +270,7 @@ canvas {
 
 #menu .mode-switch button {
   margin: 0;
-  padding: 6px 14px;
+  padding: 6px 12px;
   font-size: 12px;
   border-radius: 0;
   background: transparent;
@@ -298,6 +298,13 @@ canvas {
 
 .setting-row input[type='range'] {
   width: 90px;
+  accent-color: #ffcf4d;
+}
+
+.setting-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
   accent-color: #ffcf4d;
 }
 

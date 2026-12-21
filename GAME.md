@@ -38,6 +38,11 @@ Choose a system on the start menu. The choice and sliders are remembered and app
   - **Everyone else:** patrols where they are.
   - **Wave 1:** spawns inside the bunker.
 - **Both:** roles decide who may chase you; then only the closest few of those (the Chasers slider) actually do. Both sets of sliders show. Guards that can't chase you never take a slot.
+- **Old:** the behaviour of the first version. No sliders.
+  - **Everyone chases you,** all the time.
+  - **Nobody leaves the area it spawned in** (the bunker, or everything outside it). Enemies still head for you as if they could, so the ones on the other side wait and press at the doors.
+  - **New route-finding** (checkbox, on by default): enemies use the nav grid. Unticked, they use the first version's door waypoints and wall sliding, and get stuck in the old ways.
+- **New drone heights** (checkbox, every mode, on by default): outside, drones fly level at about 10 m, with a smooth climb from the doors. Unticked, they hug the ground 4.5 m up and bob more, as in the first version.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
 ## Weapon weight

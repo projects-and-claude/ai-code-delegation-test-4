@@ -10,6 +10,7 @@ import { pushOutOfColliders } from '../world/collision.js';
 import { nextStep, isWayClear, domainOf } from '../world/navGrid.js';
 import { player } from '../player/player.js';
 import { hasAttackSlot } from './attackSlots.js';
+import { routeThroughDoors, moveAvoidingWalls } from './legacyMovement.js';
 
 /**
  * Per enemy type: which nav layer it follows and how collision treats it.
@@ -24,8 +25,43 @@ const KINDS = {
 /** How far below a drone's centre its "feet" are, for stepping over ruins. */
 const DRONE_UNDERSIDE = 0.5;
 
-/** Moves `enemy` by (dx, dz), then pushes it out of anything solid. */
+/** True in OLD mode: everyone chases, nobody leaves the domain it spawned in. */
+export const isOldMode = () => settings.mode === 'old';
+
+/** True when OLD mode uses the old door waypoints instead of the nav grid. */
+export const usesLegacyRouting = () => isOldMode() && !settings.newRouting;
+
+/** OLD mode: the domain `enemy` spawned in (set on first use). */
+function homeDomainOf(enemy) {
+  if (!enemy.homeDomain) enemy.homeDomain = domainOf(enemy.root.position.x, enemy.root.position.z);
+  return enemy.homeDomain;
+}
+
+/**
+ * Moves `enemy` by (dx, dz), then pushes it out of anything solid. In OLD
+ * mode a move that would end in the other domain is undone.
+ */
 export function moveEnemy(enemy, dx, dz) {
+  const position = enemy.root.position;
+  if (isOldMode()) {
+    const home = homeDomainOf(enemy);
+    if (usesLegacyRouting()) {
+      moveAvoidingWalls(enemy, dx, dz);
+      return;
+    }
+    const startX = position.x;
+    const startZ = position.z;
+    moveFreely(enemy, dx, dz);
+    if (domainOf(position.x, position.z) !== home) {
+      position.x = startX;
+      position.z = startZ;
+    }
+    return;
+  }
+  moveFreely(enemy, dx, dz);
+}
+
+function moveFreely(enemy, dx, dz) {
   const position = enemy.root.position;
   position.x += dx;
   position.z += dz;
@@ -39,6 +75,12 @@ const isGuard = (enemy) => enemy.role === 'inside' || enemy.role === 'outside';
 /** The nav layer `enemy` routes on: guards can't leave their domain. */
 function layerOf(enemy) {
   const base = KINDS[enemy.type].layer;
+  if (isOldMode()) {
+    // Same domain as the player: stay in it. Otherwise route as if it could
+    // cross (the full layer); moveEnemy stops it at the door on the way.
+    const home = homeDomainOf(enemy);
+    return home === domainOf(player.position.x, player.position.z) ? `${base}-${home}` : base;
+  }
   return isGuard(enemy) ? `${base}-${enemy.role}` : base;
 }
 
@@ -46,7 +88,11 @@ function layerOf(enemy) {
 export const routeLayerOf = (enemy) => layerOf(enemy);
 
 /** The point `enemy` should head for next on its way to the player. */
-export const routeToPlayer = (enemy) => nextStep(enemy.root.position, layerOf(enemy));
+export function routeToPlayer(enemy) {
+  const position = enemy.root.position;
+  if (usesLegacyRouting()) return routeThroughDoors(position, player.position);
+  return nextStep(position, layerOf(enemy));
+}
 
 /** True when `enemy` can move straight to `point` without going around anything. */
 export const canGoStraightTo = (enemy, point) => isWayClear(layerOf(enemy), enemy.root.position, point);
@@ -72,7 +118,7 @@ function isAllowedToChase(enemy) {
  *   'patrol' wander its domain and leave the player alone.
  */
 export function chooseIntent(enemy) {
-  if (isAllowedToChase(enemy)) {
+  if (isOldMode() || isAllowedToChase(enemy)) {
     enemy.alertUntil = session.clock + ENEMY_AI.GIVE_UP_SECONDS;
     return 'chase';
   }

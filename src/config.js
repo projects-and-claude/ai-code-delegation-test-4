@@ -189,6 +189,7 @@ export const ENEMIES = {
     orbitMax: 16,
     orbitTurnRate: 0.45,
     hoverIndoors: 2.3,
+    hoverOutdoors: 4.5, // above the ground, only with "New drone heights" unticked
     /** Fixed outdoor flight height (the bunker's floor is at 0). */
     cruiseHeight: 10,
     /** Over hills taller than the cruise height, stay at least this high above the ground. */

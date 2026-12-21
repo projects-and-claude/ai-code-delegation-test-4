@@ -12,7 +12,9 @@ import { player } from '../player/player.js';
 import { sfx } from '../audio/sfx.js';
 import { session } from '../state.js';
 import { fireProjectile } from './projectiles.js';
-import { moveEnemy, routeToPlayer, canGoStraightTo, chooseIntent } from './movement.js';
+import { moveEnemy, routeToPlayer, canGoStraightTo, chooseIntent, usesLegacyRouting } from './movement.js';
+import { legacyDroneGoal } from './legacyMovement.js';
+import { settings } from '../settings.js';
 import { patrolGoal, resetPatrol } from './patrol.js';
 
 const STATS = ENEMIES.drone;
@@ -52,6 +54,10 @@ export function createDrone() {
 
 /** Starting height for a drone spawned at (x, z). */
 export function droneSpawnHeight(x, z) {
+  if (!settings.newDroneHeights) {
+    // The old heights ("New drone heights" unticked).
+    return isInsideBunker(x, z, 6) ? STATS.hoverIndoors : terrainHeight(x, z) + 5;
+  }
   return flightHeight(x, z);
 }
 
@@ -86,6 +92,7 @@ function keepOutsideBunker(point) {
  * close with a clear view. Player outside: circle them, staying outdoors.
  */
 function chooseGoal(drone, position, distance, canSee) {
+  if (usesLegacyRouting()) return legacyDroneGoal(drone, position, distance, canSee);
   const target = player.position;
   if (isInsideBunker(target.x, target.z, 1)) {
     if (canSee && distance <= 5) return { x: position.x, z: position.z };
@@ -104,6 +111,12 @@ function chooseGoal(drone, position, distance, canSee) {
 }
 
 function hoverHeight(drone, position) {
+  if (!settings.newDroneHeights) {
+    // The old heights: low near the bunker, a set height above the ground elsewhere.
+    if (isInsideBunker(position.x, position.z, 6)) return STATS.hoverIndoors + Math.sin(drone.age * 2) * 0.3;
+    return Math.max(terrainHeight(position.x, position.z), WORLD.WATER_LEVEL)
+      + STATS.hoverOutdoors + Math.sin(drone.age * 2) * 1.2;
+  }
   return flightHeight(position.x, position.z) + Math.sin(drone.age * 2) * STATS.hoverBob;
 }
 
