@@ -25,8 +25,13 @@ const DOORS = [
  * Where to head next to reach `goal` from `from`. If one is inside the
  * bunker and the other outside, this returns a waypoint at the best door:
  * first a point in front of it, then a point just through it.
+ *
+ * The first version flips back to "in front of it" as soon as a step through
+ * takes it more than 1.5 m from that point, so enemies jitter in the doorway
+ * and never get through. With `faithful` false (every mode but OLD), anyone
+ * already in the doorway keeps going through.
  */
-export function routeThroughDoors(from, goal) {
+export function routeThroughDoors(from, goal, faithful = false) {
   const fromInside = isInsideBunker(from.x, from.z);
   if (fromInside === isInsideBunker(goal.x, goal.z)) return goal;
 
@@ -43,8 +48,20 @@ export function routeThroughDoors(from, goal) {
 
   const side = fromInside ? -1 : 1;
   const approach = { x: door.x - door.inwardX * 3 * side, z: door.z - door.inwardZ * 3 * side };
+  const through = { x: door.x + door.inwardX * 5 * side, z: door.z + door.inwardZ * 5 * side };
+  if (!faithful && isInDoorway(from, door)) return through;
   if (Math.hypot(approach.x - from.x, approach.z - from.z) > 1.5) return approach;
-  return { x: door.x + door.inwardX * 5 * side, z: door.z + door.inwardZ * 5 * side };
+  return through;
+}
+
+/** Half the width of a door opening (two 4 m cells), less a body's width. */
+const DOOR_HALF_WIDTH = BUNKER.CELL_SIZE - 1;
+
+/** True when `point` is lined up with `door` and within 3.5 m of its wall. */
+function isInDoorway(point, door) {
+  const across = door.inwardX ? point.z - door.z : point.x - door.x;
+  const depth = door.inwardX ? point.x - door.x : point.z - door.z;
+  return Math.abs(across) < DOOR_HALF_WIDTH && Math.abs(depth) < 3.5;
 }
 
 /**
@@ -64,7 +81,7 @@ export function moveAvoidingWalls(enemy, dx, dz, lockedDomain) {
 }
 
 /** The old drone goal: hunt indoors, circle outdoors, through the doors. */
-export function legacyDroneGoal(drone, position, distance, canSee) {
+export function legacyDroneGoal(drone, position, distance, canSee, faithful = false) {
   const target = player.position;
   const bothIndoors = isInsideBunker(target.x, target.z, 1) && isInsideBunker(position.x, position.z, 1);
   let goal;
@@ -82,5 +99,5 @@ export function legacyDroneGoal(drone, position, distance, canSee) {
       z: target.z - Math.sin(drone.orbitAngle) * orbit,
     };
   }
-  return routeThroughDoors(position, goal);
+  return routeThroughDoors(position, goal, faithful);
 }

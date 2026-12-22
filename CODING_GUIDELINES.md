@@ -89,7 +89,7 @@ Rules for the layout:
   - **Attack slots** (`attackSlots.js`): slots go to the enemies nearest by route.
   - **Patrolling** is in `patrol.js`.
   - **Charging** (`shouldCharge`): with both in the bunker, `chooseIntent` returns 'chase' and `routeToPlayer` returns the player's position.
-  - **OLD mode** keeps each enemy in its spawn domain inside `moveEnemy`. `legacyMovement.js` holds the first version's door waypoints and wall sliding, used while chasing when "New route-finding" is off and always in wave 1 (`usesLegacyRouting`): don't build new behaviour on it.
+  - **OLD mode** keeps each enemy in its spawn domain inside `moveEnemy`. `legacyMovement.js` holds the first version's door waypoints and wall sliding, used while chasing when "New route-finding" is off and always in wave 1 (`usesLegacyRouting`); outside OLD mode `isUnsticking` hands a stuck enemy to the nav grid for a few seconds, and doorways are always passed through: don't build new behaviour on it.
   - **Menu options** live in `src/settings.js`.
 
 ## 4. State

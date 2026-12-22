@@ -12,7 +12,7 @@ import { player } from '../player/player.js';
 import { sfx } from '../audio/sfx.js';
 import { session } from '../state.js';
 import { fireProjectile } from './projectiles.js';
-import { moveEnemy, routeToPlayer, canGoStraightTo, chooseIntent, usesLegacyRouting, shouldCharge } from './movement.js';
+import { moveEnemy, routeToPlayer, canGoStraightTo, chooseIntent, usesLegacyRouting, shouldCharge, isOldMode, isUnsticking } from './movement.js';
 import { legacyDroneGoal } from './legacyMovement.js';
 import { settings } from '../settings.js';
 import { patrolGoal, resetPatrol } from './patrol.js';
@@ -88,7 +88,7 @@ function chooseGoal(drone, position, distance, canSee) {
     if (canSee && distance <= 5) return { x: position.x, z: position.z };
     return { x: player.position.x, z: player.position.z };
   }
-  if (usesLegacyRouting()) return legacyDroneGoal(drone, position, distance, canSee);
+  if (usesLegacyRouting() && !isUnsticking(drone)) return legacyDroneGoal(drone, position, distance, canSee, isOldMode());
   const target = player.position;
   if (isInsideBunker(target.x, target.z, 1)) {
     if (canSee && distance <= 5) return { x: position.x, z: position.z };

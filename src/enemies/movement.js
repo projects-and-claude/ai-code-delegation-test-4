@@ -106,14 +106,43 @@ export const routeLayerOf = (enemy) => layerOf(enemy);
 export function shouldCharge(enemy) {
   if (!settings.chargeIndoors && session.wave !== 1) return false;
   const position = enemy.root.position;
-  return isInsideBunker(player.position.x, player.position.z, 1) && isInsideBunker(position.x, position.z, 1);
+  // No margin for the enemy: one pressed against the outside of a wall
+  // would otherwise charge into it.
+  return isInsideBunker(player.position.x, player.position.z, 1) && isInsideBunker(position.x, position.z);
+}
+
+/** Old route-finding outside OLD mode: after this long without progress... */
+const STUCK_CHECK_SECONDS = 1;
+/** ...an enemy follows the nav grid this long, then goes back to the old waypoints. */
+const UNSTUCK_SECONDS = 3;
+
+/**
+ * True when `enemy`, on the old route-finding, should follow the nav grid
+ * for now because the old waypoints got it stuck (on an inside wall on the
+ * way to a door, say). Never in OLD mode, which keeps the old getting stuck.
+ */
+export function isUnsticking(enemy) {
+  if (isOldMode()) return false;
+  const position = enemy.root.position;
+  const check = enemy.stuckCheck;
+  if (!check) {
+    enemy.stuckCheck = { x: position.x, z: position.z, at: session.clock };
+  } else if (session.clock - check.at >= STUCK_CHECK_SECONDS) {
+    const moved = Math.hypot(position.x - check.x, position.z - check.z);
+    const far = Math.hypot(player.position.x - position.x, player.position.z - position.z) > 4;
+    if (moved < 0.5 && far) enemy.unstickUntil = session.clock + UNSTUCK_SECONDS;
+    enemy.stuckCheck = { x: position.x, z: position.z, at: session.clock };
+  }
+  return session.clock < (enemy.unstickUntil ?? -Infinity);
 }
 
 /** The point `enemy` should head for next on its way to the player. */
 export function routeToPlayer(enemy) {
   const position = enemy.root.position;
   if (shouldCharge(enemy)) return { x: player.position.x, z: player.position.z };
-  if (usesLegacyRouting()) return routeThroughDoors(position, player.position);
+  if (usesLegacyRouting() && !isUnsticking(enemy)) {
+    return routeThroughDoors(position, player.position, isOldMode());
+  }
   return nextStep(position, layerOf(enemy));
 }
 

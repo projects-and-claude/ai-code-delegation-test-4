@@ -44,7 +44,7 @@ Choose a system on the start menu. The choice and sliders are remembered and app
 - **SETTINGS** (the small button above PLAY) opens a screen with the options for every mode. BACK returns to the menu.
   - **Drone height:** **LOW** (default): drones fly 2.3 m above the ground everywhere, as low as in the bunker. **OLD:** outside they hug the ground 4.5 m up and bob more, as in the first version.
   - **Charge in the bunker** (off by default): while you and an enemy are both in the bunker, it comes straight at you, sliding along walls.
-  - **New route-finding** (off by default): chasing enemies use the nav grid. Off, they use the first version's door waypoints and wall sliding, and get stuck in the old ways. Guards (and everyone in OLD mode) still can't leave their area.
+  - **New route-finding** (off by default): chasing enemies use the nav grid. Off, they use the first version's door waypoints and wall sliding; outside OLD mode an enemy that stops making progress follows the nav grid for 3 seconds, so chasers still get through doors and out of the bunker. Guards (and everyone in OLD mode) still can't leave their area.
 - **Wave 1 always:** spawns everyone inside the bunker, with only hunters and inside guards (in the sliders' ratio); charges in the bunker; uses the old route-finding.
 - A radar in the top-left (about 45 m range) shows enemies and health pickups.
 
